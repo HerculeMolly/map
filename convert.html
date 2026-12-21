@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0b0b0d"><title>MyRadar town list maker</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;touch-action:manipulation}
+body{font:14px/1.4 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:#0b0b0d;color:#eee;max-width:520px;margin:auto;padding:calc(12px + env(safe-area-inset-top)) 12px 24px}
+h1{font-size:20px;margin-bottom:6px}h1 span{color:#ffb300}p{color:#8a8f98;font-size:13px;margin:6px 0}
+label{display:block;margin-top:12px;font-weight:600}
+input,button{font:inherit;font-size:16px;color:#eee;width:100%;background:#17181b;border:1px solid #2c2e33;border-radius:11px;padding:11px;margin-top:6px}
+button{background:#ffb300;border-color:#ffb300;color:#111;font-weight:600;min-height:44px}
+button:disabled{opacity:.5}
+#out{margin-top:14px;padding:12px;background:#17181b;border-radius:12px;white-space:pre-wrap;font-size:13px}
+a.dl{display:block;text-align:center;margin-top:10px;padding:12px;background:#7ab8ff;color:#111;border-radius:11px;font-weight:600;text-decoration:none}
+</style></head><body>
+<h1>My<span>Radar</span> town list maker</h1>
+<p>Makes <b>towns.json</b> from a GeoNames file. Nothing is uploaded; it all runs on this device.</p>
+<label>1. GeoNames file (cities1000.zip or the unzipped cities1000.txt)</label>
+<input type="file" id="f" accept=".zip,.txt,text/plain,application/zip">
+<label>2. Country codes</label>
+<input id="cc" value="GB,FR,DE,ES,US" autocapitalize="characters">
+<label>3. Smallest population to keep</label>
+<input id="mp" type="number" value="0" inputmode="numeric">
+<p>0 keeps everything in the file, including small administrative seats.</p>
+<button id="go">Make towns.json</button>
+<div id="out" hidden></div>
+<p style="margin-top:14px">Data: GeoNames, licensed CC BY 4.0 (geonames.org).</p>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),SKIP=new Set(['PPLH','PPLW','PPLQ','PPLCH']);
+function convert(text,cc,mp){const rows=[],cnt={};let pos=0;
+ while(pos<text.length){let e=text.indexOf('\n',pos);if(e<0)e=text.length;const line=text.slice(pos,e);pos=e+1;if(!line)continue;
+  const c=line.split('\t');if(c.length<15||!cc.has(c[8])||SKIP.has(c[7]))continue;
+  const lat=+c[4],lon=+c[5],pop=parseInt(c[14])||0;if(!isFinite(lat)||!isFinite(lon)||pop<mp||!c[1])continue;
+  rows.push([c[1].slice(0,30),+lat.toFixed(3),+lon.toFixed(3),pop]);cnt[c[8]]=(cnt[c[8]]||0)+1}
+ return{rows,cnt}}
+$('go').onclick=async()=>{const o=$('out');o.hidden=false;o.textContent='';const f=$('f').files[0];
+ if(!f){o.textContent='Pick the GeoNames file first.';return}
+ const cc=new Set($('cc').value.toUpperCase().split(/[\s,]+/).filter(x=>/^[A-Z]{2}$/.test(x)));if(!cc.size){o.textContent='Enter country codes like GB,FR.';return}
+ $('go').disabled=true;o.textContent='Reading file…';
+ try{let text;
+  if(/\.zip$/i.test(f.name)){if(!window.JSZip)throw new Error('The unzip helper did not load. Unzip the file yourself and pick the .txt instead.');
+   const z=await JSZip.loadAsync(f),n=Object.keys(z.files).find(k=>/\.txt$/i.test(k)&&!/readme/i.test(k));if(!n)throw new Error('No .txt inside the zip.');text=await z.files[n].async('string')}
+  else text=await f.text();
+  o.textContent='Converting…';
+  const{rows,cnt}=convert(text,cc,+$('mp').value||0);
+  if(!rows.length)throw new Error('No towns matched. Check the country codes and the file.');
+  const json=JSON.stringify({v:1,src:'GeoNames',lic:'CC BY 4.0',cc:[...cc],t:rows}),blob=new Blob([json],{type:'application/json'});
+  o.textContent='Done. '+rows.length+' towns.\n'+Object.entries(cnt).map(x=>x[0]+': '+x[1]).join('\n')+'\nSize: '+(blob.size/1048576).toFixed(2)+' MB';
+  const a=document.createElement('a');a.className='dl';a.href=URL.createObjectURL(blob);a.download='towns.json';a.textContent='Download towns.json';o.after(a)}
+ catch(e){o.textContent='Failed: '+e.message}
+ $('go').disabled=false};
+</script></body></html>
