@@ -142,7 +142,7 @@ async function overpass(q,s0,note){const errs=[];
    if(!j.elements.length&&j.remark&&/error|timed out|memory/i.test(j.remark))throw new Error('could not finish the search');
    clearTimeout(to);return j.elements}
   catch(e){clearTimeout(to);const m=e.name==='AbortError'?'timed out':/fetch|network|load failed/i.test(e.message)?'no connection':e.message;errs.push(m);
-   if(k<3){note&&note('Server '+(k+1)+' failed ('+m+'). Trying another…');await new Promise(r=>setTimeout(r,800*(k+1)))}}}
+   if(k<3){note&&note('Map server '+(k+1)+' is not responding ('+m+'). Switching to another server…');await new Promise(r=>setTimeout(r,800*(k+1)))}}}
  throw new Error([...new Set(errs)].join(' / '))}
 const parse=el=>{const m=new Map();for(const e of el)if(e&&e.tags&&e.tags.name&&isFinite(e.lat)&&isFinite(e.lon))m.set(e.lat.toFixed(4)+','+e.lon.toFixed(4),[e.tags.name,+e.lat.toFixed(4),+e.lon.toFixed(4),RK[e.tags.place]||1,parseInt(e.tags.population)||0]);return[...m.values()]};
 function trim(rawL,c){const g={};for(const t of rawL){const d=hav(c.lat,c.lon,t[1],t[2]);if(d<1.5||d>=100||(d>=10&&t[3]<2))continue;const k=quad(c.lat,c.lon,t[1],t[2])*4+band(d);(g[k]=g[k]||[]).push([t,d])}
@@ -161,27 +161,36 @@ function setT(c,list,full){c.t=list;c.full=full;c.tc={lat:c.lat,lon:c.lon};c.ts=
 async function loadTowns(force){
  const c=cur;if(!c)return;loadWx(false);
  if(c.t&&!c.tc)c.tc={lat:c.lat,lon:c.lon};
+ if(c.t&&c.full===undefined){c.full=c.t.some(t=>hav(c.lat,c.lon,t[1],t[2])>=25);persist()}
  const moved=c.tc?hav(c.tc.lat,c.tc.lon,c.lat,c.lon):0;
- if(!force&&c.t&&c.full&&moved<10){nameIt(c);draw();say('Using towns saved on this device ('+c.t.length+', updated '+ago(c.ts)+').');return}
+ if(!force&&c.t&&(c.t.length||c.full)&&moved<10){
+  nameIt(c);
+  if(c.full){draw();say('Using towns saved on this device ('+c.t.length+', updated '+ago(c.ts)+').');return}
+  if(!c.bt||Date.now()-c.bt>604800000){const m0=++job;draw();say('Completing the saved towns from the built-in list…');let bl=null;try{bl=await useBundle(c)}catch(e){}
+   if(m0!==job)return;
+   if(bl){setT(c,trim(bl,c),true);if(cur===c){draw();say('Towns completed from the built-in list ('+c.t.length+' saved).')}return}
+   c.bt=Date.now();persist()}
+  if(cur===c){draw();say('Using saved towns. Far towns (25–100 mi) are missing. Tap ⟳ to fetch them.')}
+  return}
  if(c.t&&moved>=10){c.t=null;c.full=false;c.ov={};c.cu={}}
  draw();
  const my=++job;busy(true);say('Loading the built-in town list…');
  let bl=null,bnote='';
- try{bl=await useBundle(c)}catch(e){bnote=e.message==='missing'?'Built-in list not found. ':navigator.onLine?'Built-in list could not load. ':''}
+ try{bl=await useBundle(c)}catch(e){bnote=e.message==='missing'?'Built-in list not found. ':navigator.onLine?'Built-in list unavailable. ':''}
  if(my!==job)return;
  if(bl){busy(false);setT(c,trim(bl,c),true);if(cur===c){draw();say('Towns from the built-in list ('+c.t.length+' saved). No map servers used.')}return}
  if(!navigator.onLine){busy(false);say(c.t?'You are offline. Showing saved towns from '+ago(c.ts)+'.':'You are offline, so towns cannot be fetched. Reconnect and tap ⟳.',c.t?'w':'e');return}
  say((bnote||'Outside the built-in list. ')+'Asking the map servers for nearby towns…');
  let a=null,aErr='',bErr='';const note=m=>{if(my===job)say(m)};
- const pA=overpass(qA(c.lat,c.lon),0,note).then(el=>{a=parse(el);if(my!==job)return;if(!c.t){c.t=trim(a,c);c.tc={lat:c.lat,lon:c.lon};nameIt(c);if(cur===c){draw();say('Nearby towns are shown. Still fetching 25–100 mi…')}}}).catch(e=>{aErr=e.message});
+ const pA=overpass(qA(c.lat,c.lon),0,note).then(el=>{a=parse(el);if(my!==job)return;if(!c.t){c.t=trim(a,c);c.full=false;c.tc={lat:c.lat,lon:c.lon};nameIt(c);if(cur===c){draw();say('Nearby towns are shown. Still fetching 25–100 mi…')}}}).catch(e=>{aErr=e.message});
  const pB=overpass(qB(c.lat,c.lon),1,note).then(parse).catch(e=>{bErr=e.message;return null});
  const b=await pB;await pA;
  if(my!==job)return;busy(false);
  if(b&&!aErr){setT(c,trim(a.concat(b),c),true);if(cur===c){draw();say(c.t.length?'Towns up to date. '+c.t.length+' saved on this device.':'No towns found around here. Try another place.',c.t.length?'':'w')}}
- else if(b){setT(c,trim(b,c),false);if(cur===c){draw();say('Towns loaded, but villages within 10 mi failed ('+aErr+'). Tap ⟳ to retry.','w')}}
- else if(a&&c.t&&!c.full){c.ts=Date.now();persist();if(cur===c){draw();say('Showing towns within 25 mi only. Far towns failed ('+bErr+'). Tap ⟳ to retry.','w')}}
- else if(c.t){if(cur===c){draw();say('Could not refresh ('+(bErr||aErr)+'). Showing saved towns from '+ago(c.ts)+'.','w')}}
- else if(cur===c){draw();say('Could not load towns ('+(bErr||aErr)+'). Tap ⟳ to try again.','e')}
+ else if(b){setT(c,trim(b,c),false);if(cur===c){draw();say('Towns loaded. The map servers did not supply villages within 10 mi ('+aErr+'). Tap ⟳ to ask again.','w')}}
+ else if(a&&c.t&&!c.full){c.ts=Date.now();persist();if(cur===c){draw();say('Showing towns within 25 mi. The map servers did not supply the far towns ('+bErr+'). Tap ⟳ to ask again.','w')}}
+ else if(c.t){if(cur===c){draw();say('The map servers did not answer ('+(bErr||aErr)+'). Showing saved towns from '+ago(c.ts)+'.','w')}}
+ else if(cur===c){draw();say('The map servers did not return any towns ('+(bErr||aErr)+'). Tap ⟳ to ask again.','e')}
 }
 function grid(){const g=[0,1,2,3].map(()=>[[],[],[],[]]);
  for(const t of cur.t||[]){const d=hav(cur.lat,cur.lon,t[1],t[2]);if(d<1.5||d>=100||(d>=10&&t[3]<2))continue;g[quad(cur.lat,cur.lon,t[1],t[2])][band(d)].push({n:t[0],lat:t[1],lon:t[2],d,rk:t[3],pop:t[4]})}
@@ -226,12 +235,12 @@ async function loadWx(force){
  if(wxInf===key)return;
  if(!navigator.onLine){wsay(c.wx?'Offline. Showing weather from '+ago(c.wx.ts)+'.':'Offline, so no weather yet.',c.wx?'w':'e');drawWx();return}
  wxInf=key;wsay('Fetching weather for 17 points…');const pts=wxPoints(c),errs=[];let res=null;
- try{res={v:await omFetch(pts),src:'Open-Meteo'}}catch(e){errs.push('Open-Meteo '+e.message);wsay('Main weather source failed ('+e.message+'). Trying MET Norway…','w');
+ try{res={v:await omFetch(pts),src:'Open-Meteo'}}catch(e){errs.push('Open-Meteo '+e.message);wsay('The main weather server is not responding ('+e.message+'). Switching to the backup server…','w');
   try{res={v:await metFetch(pts),src:'MET Norway'}}catch(e2){errs.push('MET Norway '+e2.message)}}
  wxInf=null;if(cur!==c)return;
  if(res){c.wx={ts:Date.now(),lat:c.lat,lon:c.lon,src:res.src,v:res.v};persist();drawWx();
-  if(res.src==='Open-Meteo')wsay('Weather updated.');else wsay('Main weather failed ('+errs[0]+'). Using MET Norway: no rain chance or gusts.','w')}
- else{drawWx();wsay(c.wx?'Weather refresh failed ('+errs.join('; ')+'). Showing weather from '+ago(c.wx.ts)+'.':'Weather unavailable ('+errs.join('; ')+'). Tap ⟳ to retry.',c.wx?'w':'e')}}
+  if(res.src==='Open-Meteo')wsay('Weather updated.');else wsay('The main weather server is not responding ('+errs[0]+'). Backup server in use: no rain chance or gusts.','w')}
+ else{drawWx();wsay(c.wx?'The weather servers did not answer ('+errs.join('; ')+'). Showing weather from '+ago(c.wx.ts)+'.':'The weather servers did not answer ('+errs.join('; ')+'). Tap ⟳ to ask again.',c.wx?'w':'e')}}
 const cT=x=>S.unit==='F'?x*1.8+32:x,cS=k=>S.spd==='mph'?k*.621371:k,uS=()=>S.spd==='mph'?'mph':'km/h';
 const dl=(x,u,cls)=>{const n=Math.round(x),t=n>0?'+'+n+u:n<0?'↓'+(-n)+u:'0'+u;return cls&&n?'<span class="'+(n>0?'u':'d')+'">'+t+'</span>':t};
 const ar=d=>d==null?'':'<span style="display:inline-block;transform:rotate('+Math.round(d+90)+'deg)">➤</span>';
@@ -271,7 +280,7 @@ function draw(){
  for(const k of Object.keys(cur.cu||{})){const u=cur.cu[k];if(!/^\d-\d$/.test(k)||!u)continue;const d=hav(cur.lat,cur.lon,u.lat,u.lon);if(d>S.view)continue;const p=P(brg(cur.lat,cur.lon,u.lat,u.lon),d/S.view*R),o=fc?1:.35,col=CL[band(d)];
   s+='<g data-c="'+k+'"><path d="M'+(p[0]-7)+' '+p[1]+'H'+(p[0]+7)+'M'+p[0]+' '+(p[1]-7)+'V'+(p[1]+7)+'" stroke="'+col+'" stroke-width="3.2" stroke-linecap="round" opacity="'+o+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/>'+lab(p[0],p[1],u.n,fc?1:.3)+'</g>'}
  s+='<circle cx="180" cy="180" r="5" fill="#fff"/>';
- if(!cur.full&&S.view>25)s+='<text x="180" y="'+(C+R-22)+'" text-anchor="middle" font-size="10" fill="#ffb300">'+(loading?'Far towns still loading…':'Far towns missing. Tap ⟳')+'</text>';
+ if(cur.full===false&&S.view>25)s+='<text x="180" y="'+(C+R-22)+'" text-anchor="middle" font-size="10" fill="#ffb300">'+(loading?'Far towns still loading…':'Far towns missing. Tap ⟳')+'</text>';
  $('sv').innerHTML=s}
 let lpT=null,lpF=0,lpX=0,lpY=0;const sv=$('sv');
 sv.addEventListener('pointerdown',e=>{lpF=0;if(!e.target.closest('[data-e],[data-c]'))return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{lpF=1;S.fg=S.fg==='c'?'t':'c';persist();draw();say(S.fg==='c'?'Custom + brightest. Long-press again for towns.':'Towns brightest. Long-press again for custom +.')},450)});
@@ -312,18 +321,20 @@ async function search(){
  const q=$('q').value.trim();draft=null;if(!q){$('rs').innerHTML='';return}
  hint('Looking up…');const x=await geocode(q);
  if(x.bad){hint('Those coordinates are out of range.');return}
- if(x.err){hint('Search failed. Check your connection and try again.');$('rs').innerHTML='';return}
+ if(x.err){hint('Search could not reach the lookup server. Check your connection, then search again.');$('rs').innerHTML='';return}
  if(!x.r.length){hint('No match found. Try a nearby town, or lat,lon.');$('rs').innerHTML='';return}
  $('rs').innerHTML=x.r.map((v,i)=>'<button data-i="'+i+'">'+esc(v.name)+'</button>').join('');$('rs').r=x.r;
  if(x.r.length===1){draft=x.r[0];hint('Found. Press Save.')}else hint('Pick one, then Save.')}
 let qt=null;$('q').oninput=()=>{clearTimeout(qt);qt=setTimeout(search,700)};$('q').onkeydown=e=>{if(e.key==='Enter'){clearTimeout(qt);search()}};
 $('rs').onclick=e=>{const b=e.target.closest('button');if(b){draft=$('rs').r[+b.dataset.i];$('q').value=draft.name;$('rs').innerHTML='';hint('Selected. Press Save.')}};
 function gpsPos(){return new Promise((ok,no)=>{if(!navigator.geolocation)return no({code:0});navigator.geolocation.getCurrentPosition(p=>ok(p.coords),no,{timeout:15000,maximumAge:60000})})}
-const gerr=e=>!window.isSecureContext?'Location needs a secure (https) page.':e&&e.code===1?'Location is off for this page. Allow it in Settings, or search a place.':e&&e.code===2?'Your phone could not work out where it is. Try outdoors, or search a place.':e&&e.code===3?'GPS took too long. Tap ⟳ to retry, or search a place.':'This browser has no location. Search a place instead.';
+const gerr=e=>!window.isSecureContext?'Location needs a secure (https) page.':e&&e.code===1?'Location is off for this page. Allow it in Settings, or search a place.':e&&e.code===2?'No GPS fix yet. Try outdoors, or search a place.':e&&e.code===3?'The GPS signal is slow. Tap ⟳ to ask again, or search a place.':'This browser has no location. Search a place instead.';
 async function useGps(){
  job++;busy(true);say('Getting your position…');let c;
  try{c=await gpsPos()}catch(e){busy(false);say(gerr(e),'e');hint(gerr(e));if(!cur){setMode('add');openX('xL')}return}
- cur={nick:'',name:'',lat:+c.latitude.toFixed(4),lon:+c.longitude.toFixed(4),gps:1,ov:{},cu:{}};persist();closeAll();draw();say('Found you (±'+Math.round(c.accuracy)+' m). Fetching nearby towns…');await loadTowns(true)}
+ const pv=cur;cur={nick:'',name:'',lat:+c.latitude.toFixed(4),lon:+c.longitude.toFixed(4),gps:1,ov:{},cu:{}};
+ if(pv&&pv.t&&pv.tc&&hav(pv.tc.lat,pv.tc.lon,cur.lat,cur.lon)<10){cur.t=pv.t;cur.tc=pv.tc;cur.full=pv.full;cur.ts=pv.ts}
+ persist();closeAll();draw();say('Found you (±'+Math.round(c.accuracy)+' m).');await loadTowns(false)}
 $('gp').onclick=useGps;
 $('mS').onclick=async()=>{
  const nick=$('nick').value.trim().slice(0,16);
@@ -367,7 +378,7 @@ $('uS').onclick=e=>{const b=e.target.closest('button');if(b){S.spd=b.dataset.v;p
 $('uK').onclick=e=>{const b=e.target.closest('button');if(b){S.cmp=b.dataset.v==='1';persist();setS();drawWx()}};
 $('uL').onclick=e=>{const b=e.target.closest('button');if(b){S.wxl=b.dataset.v;persist();setS();drawWx()}};
 const snap=()=>JSON.stringify({app:'MyRadar',v:1,unit:S.unit,spd:S.spd,view:S.view,cmp:S.cmp,wxl:S.wxl,places:S.places.map(p=>({nick:p.nick||'',name:p.name||'',lat:p.lat,lon:p.lon}))});
-$('tc').onclick=async()=>{const t=snap();$('tx').value=t;try{await navigator.clipboard.writeText(t);$('th').textContent='Copied.'}catch(e){$('tx').select();$('th').textContent='Could not copy automatically. Select the text and copy it.'}};
+$('tc').onclick=async()=>{const t=snap();$('tx').value=t;try{await navigator.clipboard.writeText(t);$('th').textContent='Copied.'}catch(e){$('tx').select();$('th').textContent='Your browser blocked automatic copy. Select the text and copy it.'}};
 function applySnap(t){if(t.length>20000)return'Too large.';let o;try{o=JSON.parse(t)}catch(e){return'Not a valid snapshot.'}
  if(!o||o.app!=='MyRadar')return'Not a MyRadar snapshot.';if(o.v!==1)return'Wrong version.';
  if(!['C','F'].includes(o.unit)||!['mph','kph'].includes(o.spd)||!B.includes(o.view))return'Bad settings.';
@@ -375,13 +386,13 @@ function applySnap(t){if(t.length>20000)return'Too large.';let o;try{o=JSON.pars
  if(!Array.isArray(o.places)||o.places.length>6)return'Bad places.';const ps=[];
  for(const p of o.places){if(!p||typeof p.name!=='string'||typeof p.nick!=='string'||p.name.length>80||p.nick.length>16||typeof p.lat!=='number'||typeof p.lon!=='number'||!(Math.abs(p.lat)<=90)||!(Math.abs(p.lon)<=180))return'Bad place.';ps.push({id:uid(),nick:p.nick,name:p.name,lat:p.lat,lon:p.lon,ov:{},cu:{}})}
  S.unit=o.unit;S.spd=o.spd;S.view=o.view;if(o.cmp!==undefined)S.cmp=o.cmp;if(o.wxl)S.wxl=o.wxl;S.places=ps;cur=ps[0]||null;persist();return''}
-$('tp').onclick=async()=>{let t=$('tx').value.trim();if(!t){try{t=await navigator.clipboard.readText()}catch(e){$('th').textContent='Could not read the clipboard. Paste into the box, then press Paste.';return}}
+$('tp').onclick=async()=>{let t=$('tx').value.trim();if(!t){try{t=await navigator.clipboard.readText()}catch(e){$('th').textContent='Your browser blocked clipboard access. Paste into the box, then press Paste.';return}}
  const err=applySnap(t||'');$('th').textContent=err||'Applied. Custom dots are not part of transfers.';if(!err){setS();draw();loadTowns(false)}};
 $('rf').onclick=async()=>{if(!cur)return;loadWx(true);if(loading)return;if(cur.gps&&!cur.id){job++;busy(true);say('Getting your position…');try{const c=await gpsPos();cur.lat=+c.latitude.toFixed(4);cur.lon=+c.longitude.toFixed(4)}catch(e){say(gerr(e)+' Using last position.','w')}busy(false)}loadTowns(true)};
 /* resilience */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWx(false)});
 addEventListener('offline',()=>say('You are offline. Saved towns still show.','w'));
-addEventListener('online',()=>{loadWx(false);if(cur&&!cur.full)loadTowns(false);else say('Back online.')});
+addEventListener('online',()=>{loadWx(false);if(cur&&!cur.t)loadTowns(false);else say('Back online.')});
 addEventListener('error',e=>say('Unexpected problem: '+(e.message||'unknown')+'. Tap ⟳ or reload.','e'));
 addEventListener('unhandledrejection',e=>say('Unexpected problem: '+((e.reason&&e.reason.message)||'unknown')+'. Tap ⟳ or reload.','e'));
 /* start */
