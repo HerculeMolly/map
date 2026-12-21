@@ -4,7 +4,8 @@
 <meta name="theme-color" content="#0b0b0d"><title>MyRadar</title>
 <style>
 :root{--bg:#0b0b0d;--card:#17181b;--card2:#1f2024;--fg:#eee;--mu:#8a8f98;--bd:#2c2e33;--ac:#ffb300;--bl:#7ab8ff}
-*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+[hidden]{display:none!important}
 html{overflow-x:hidden;-webkit-text-size-adjust:100%}
 body{font:14px/1.3 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;background:var(--bg);color:var(--fg);width:100%;max-width:520px;margin:auto;min-height:100dvh;display:flex;flex-direction:column;gap:8px;padding:calc(8px + env(safe-area-inset-top)) 10px calc(8px + env(safe-area-inset-bottom));overflow-x:hidden}
 body>*{min-width:0;max-width:100%}
@@ -12,7 +13,7 @@ button,input,textarea{font:inherit;color:var(--fg)}
 button{background:var(--card);border:1px solid var(--bd);border-radius:11px;min-height:42px;padding:0 8px;transition:transform .2s}
 button:active{transform:scale(.97)}
 button.on,button.pri{background:var(--ac);border-color:var(--ac);color:#111;font-weight:600}
-input,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:4px 0}
+input,textarea{width:100%;background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;margin:4px 0;font-size:16px}
 header{display:grid;grid-template-columns:auto minmax(0,1fr) 44px;gap:8px;align-items:start}
 h1{font-size:20px;letter-spacing:-.4px}h1 span{color:var(--ac)}
 .ts{display:flex;align-items:center;gap:6px;color:var(--mu);font-size:12px;font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -22,11 +23,12 @@ h1{font-size:20px;letter-spacing:-.4px}h1 span{color:var(--ac)}
 .lg.talk{box-shadow:0 0 0 2px var(--ac)}
 .tools{display:flex;gap:6px;flex-wrap:nowrap}.tools button{flex:1 1 0;min-width:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:13px}
 .rw{position:relative;width:100%;aspect-ratio:1;background:var(--card);border-radius:14px}
-.rw svg{width:100%;height:100%;display:block}
+.rw svg{width:100%;height:100%;display:block;-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
 .wx{position:absolute;pointer-events:none;font-size:10.5px;line-height:1.25;color:var(--mu);font-variant-numeric:tabular-nums}
 .vr{display:flex;gap:6px}.vb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.vb button{width:100%}.vb small{font-size:10px;color:var(--mu)}
-#st{min-height:40px;font-size:12px;color:var(--mu)}#l1.w{color:var(--ac)}#l1.e{color:#ff7b7b}
-#bn{display:flex;align-items:center;gap:6px;min-height:22px;opacity:0;transition:opacity .3s;font-style:italic}#bn.show{opacity:1}
+#ovl{position:absolute;left:10px;right:10px;bottom:38px;z-index:3;background:rgba(11,11,13,.84);border:1px solid var(--bd);border-radius:10px;padding:6px 9px;font-size:11.5px;color:var(--mu);opacity:0;pointer-events:none;transition:opacity .25s}
+#ovl.show{opacity:1}#ovl.tap{pointer-events:auto}#l1.w{color:var(--ac)}#l1.e{color:#ff7b7b}
+#bn{display:none;align-items:center;gap:6px;margin-top:4px;font-style:italic}#bn.show{display:flex}
 #bn img{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
 footer{margin-top:auto;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px}
 .cof{background:#ffe45c;color:#333;font-size:11px;font-weight:600;border-radius:8px;padding:8px 9px;text-decoration:none;white-space:nowrap}
@@ -42,7 +44,7 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
 .res button{width:100%;text-align:left;margin:3px 0;min-height:40px}
 #quick{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,.55);z-index:30}#quick.show{display:flex}
 #quick div{background:var(--card2);border-radius:14px;padding:14px;width:min(92%,420px)}
-.nu{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;max-width:210px;margin:6px auto}
+#cnu button{font-size:18px;-webkit-user-select:none;user-select:none}
 @keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 </style></head><body>
@@ -56,12 +58,12 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
  <div class="wx" style="top:4px;right:6px">⛅ --°<br>💧--% ➤ --</div>
  <div class="wx" style="bottom:4px;right:6px">⛅ --°<br>💧--% ➤ --</div>
  <div class="wx" style="bottom:4px;left:6px">⛅ --°<br>💧--% ➤ --</div>
- <div class="wx" style="top:4px;left:6px">⛅ --°<br>💧--% ➤ --</div></div>
+ <div class="wx" style="top:4px;left:6px">⛅ --°<br>💧--% ➤ --</div>
+ <div id="ovl"><div id="l1"></div><div id="bn"><img id="bi" alt="" onerror="this.style.visibility='hidden'"><span id="bt"></span></div></div></div>
 <div class="vr" id="vr"></div>
-<div id="st"><div id="l1"></div><div id="bn"><img id="bi" alt="" onerror="this.style.visibility='hidden'"><span id="bt"></span></div></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u2</span>
+ <span class="ver">u3</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo2.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -79,17 +81,17 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
 <div class="ex" id="xG"><h3>📖 Guide</h3>
  <p style="margin-bottom:8px">North is up. You are the centre. Each quarter (NE, SE, SW, NW) shows one town per distance band.</p>
  <p style="margin-bottom:8px"><span style="color:#4aa3ff">●</span> 0–10 mi · <span style="color:#ffb300">●</span> 10–25 · <span style="color:#43c463">●</span> 25–50 · <span style="color:#b074ff">●</span> 50–100. Dim dots are closer bands.</p>
- <p style="margin-bottom:8px">Tap any dot to swap its town for another in the same quarter and band. You can also add one custom pink dot per quarter, with your own nickname. It never changes the real towns.</p>
+ <p style="margin-bottom:8px">Tap any dot to swap its town for another in the same area. Tap an empty area, or a +, to add one custom + with your own nickname to that area. It never changes the real towns. Hold an arrow to keep moving it.</p>
  <p style="margin-bottom:8px">Long-press the place name for saved places. Save keeps the place and its towns on this device.</p>
- <p style="margin-bottom:8px">The line under the buttons says what the app is doing. The chat between the two logos is just company while you wait.</p>
+ <p style="margin-bottom:8px">Long-press any dot or + to switch which group is bright: towns, or your custom +. Messages appear over the radar. The chat between the two logos is just company while you wait.</p>
+ <p style="margin-bottom:8px">Warnings stay on screen until you tap them.</p>
  <p class="hint">Weather in the corners is a placeholder. Now, +1h, +2h and +3h are for the forecast to come. Towns: OpenStreetMap.</p></div>
-<div class="ex" id="xT"><h3 id="tt"></h3>
- <div id="tsec"><div class="hint" id="tc2"></div><ul id="ta"></ul><button id="rst" style="width:100%;margin-top:6px">Reset to biggest town</button></div>
- <h3 style="margin-top:14px">Custom dot</h3><div class="hint" id="ci"></div>
- <input id="cn" maxlength="14" placeholder="Nickname for the dot">
- <div class="row"><button id="cadd" class="pri">Add dot</button><button id="crm">Remove dot</button></div>
- <div class="nu" id="cnu"><span></span><button data-n="0,1">▲</button><span></span><button data-n="-1,0">◀</button><button id="stp">1 mi</button><button data-n="1,0">▶</button><span></span><button data-n="0,-1">▼</button><span></span></div>
- <button class="pri" id="dn" style="width:100%;margin-top:10px">Done</button></div>
+<div class="ex" id="xT" style="max-height:52dvh"><div class="row" style="align-items:center"><h3 id="tt" style="margin:0"></h3><button class="pri" id="dn" style="flex:none;min-width:80px">Done</button></div>
+ <div class="row"><button id="tbT">Town</button><button id="tbC">Custom +</button></div>
+ <div id="tsec"><div class="hint" id="tc2"></div><ul id="ta" style="max-height:24dvh;overflow:auto"></ul><button id="rst" style="width:100%;margin-top:6px">Reset to biggest town</button></div>
+ <div id="csec"><div class="hint" id="ci"></div>
+  <div class="row"><input id="cn" maxlength="14" placeholder="Nickname" style="margin:0"><button id="cadd" class="pri" style="flex:none;min-width:72px">Add</button><button id="crm" style="flex:none">Remove</button></div>
+  <div class="row" id="cnu"><button data-n="-1,0">◀</button><button data-n="0,1">▲</button><button data-n="0,-1">▼</button><button data-n="1,0">▶</button><button id="stp" style="font-size:13px">1 mi</button></div></div></div>
 <div id="quick"><div><h3 style="margin-bottom:6px">Saved places</h3><ul id="ql"></ul><button id="qc" style="width:100%;margin-top:8px">Cancel</button></div></div>
 <script>
 const $=id=>document.getElementById(id),D=Math.PI/180,B=[10,25,50,100],CL=['#4aa3ff','#ffb300','#43c463','#b074ff'],RK={city:3,town:2,suburb:1,village:1},QN=['NE','SE','SW','NW'];
@@ -99,52 +101,62 @@ function brg(a,b,c,d){const y=Math.sin((d-b)*D)*Math.cos(c*D),x=Math.cos(a*D)*Ma
 const band=d=>d<10?0:d<25?1:d<50?2:3,quad=(a,b,c,d)=>Math.floor(brg(a,b,c,d)/90)%4;
 const ago=ts=>{if(!ts)return'unknown';const m=Math.round((Date.now()-ts)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
 /* state + safe load */
-let S={places:[],curId:null,last:null,unit:'C',spd:'mph',view:50},cur=null,mode='list',draft=null,ed=null,step=1,loading=false,job=0,nos=false,bad=0,raw=null;
+let S={ver:3,places:[],curId:null,last:null,unit:'C',spd:'mph',view:50,fg:'t'},cur=null,mode='list',draft=null,ed=null,step=1,loading=false,job=0,nos=false,bad=0,raw=null;
 const vp=p=>p&&typeof p==='object'&&typeof p.lat==='number'&&typeof p.lon==='number'&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&(!p.t||Array.isArray(p.t));
 try{raw=localStorage.getItem('myradar')}catch(e){nos=true}
-try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view}}catch(e){bad=1}
-S.places.forEach(p=>{p.ov=p.ov||{};p.cu=p.cu||{}});
-cur=S.curId?S.places.find(p=>p.id===S.curId)||null:S.last;if(cur){cur.ov=cur.ov||{};cur.cu=cur.cu||{}}
+try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view;if(['t','c'].includes(j.fg))S.fg=j.fg}}catch(e){bad=1}
+function mig(p){if(!p)return;p.ov=p.ov||{};p.cu=p.cu||{};for(const k of Object.keys(p.cu)){if(/^\d-\d$/.test(k))continue;const u=p.cu[k];delete p.cu[k];if(u&&typeof u.lat==='number'&&typeof u.lon==='number'){const nk=quad(p.lat,p.lon,u.lat,u.lon)+'-'+band(hav(p.lat,p.lon,u.lat,u.lon));if(!p.cu[nk])p.cu[nk]=u}}}
+S.places.forEach(mig);mig(S.last);S.ver=3;
+cur=S.curId?S.places.find(p=>p.id===S.curId)||null:S.last;
 function persist(){S.last=cur&&!cur.id?cur:null;S.curId=cur&&cur.id?cur.id:null;try{localStorage.setItem('myradar',JSON.stringify(S));return true}catch(e){nos=true;rs();return false}}
 /* status line + banter */
-let stM='',stK='',t0=0,tick=null,bnT=null,bnI=null,bq=[],bi=0;
+let stM='',stK='',ovS=false,hideT=null,t0=0,tick=null,bnT=null,bnI=null,bq=[],bi=0;
 const BT=[['Kettle on?','Always.'],['Measure twice…','…fetch once.'],['Any towns yet?','Asking nicely.'],['Coffee while we wait?','You read my mind.'],['Sanding the edges…','Nobody asked for that.'],['Is it far?','Depends on the signal.'],['Tea is for waiting.','Coffee is for fetching.'],['Pass me the plane.','We are fetching towns.']];
-function say(m,k){stM=m;stK=k||'';rs()}
-function rs(){const l=$('l1');l.className=stK;l.textContent=stM+(loading?' ('+Math.round((Date.now()-t0)/1000)+'s)':'')+(nos?' · Not saving: storage blocked or full.':'')+(bad?' · Some saved data was unreadable and skipped.':'')}
+function rs(){const l=$('l1');l.className=stK;l.textContent=stM+(loading?' ('+Math.round((Date.now()-t0)/1000)+'s)':'')+(nos?' · Not saving: storage blocked or full.':'')+(bad?' · Some saved data was unreadable and skipped.':'');const o=$('ovl');o.classList.toggle('show',ovS);o.classList.toggle('tap',ovS&&!loading&&(stK==='w'||stK==='e'))}
+function autoHide(){clearTimeout(hideT);if(!loading&&stK!=='w'&&stK!=='e')hideT=setTimeout(()=>{ovS=false;rs()},5000)}
+function say(m,k){stM=m;stK=k||'';ovS=true;rs();autoHide()}
+$('ovl').onclick=()=>{if(!loading){ovS=false;rs()}};
 function talk(w){document.querySelectorAll('.lg').forEach((e,i)=>e.classList.toggle('talk',w===i+1))}
 function bshow(){if(bi>=bq.length){bq=BT.map(p=>[Math.random(),p]).sort((a,b)=>a[0]-b[0]).flatMap(x=>x[1]);bi=0}const w=bi%2;$('bt').textContent=bq[bi++];$('bi').style.visibility='visible';$('bi').src=w?'logo2.png':'logo.png';$('bn').classList.add('show');talk(w+1)}
 function busy(on){clearInterval(tick);clearTimeout(bnT);clearInterval(bnI);loading=on;$('bn').classList.remove('show');talk(0);$('rf').classList.toggle('spin',on);
- if(on){t0=Date.now();tick=setInterval(rs,1000);bnT=setTimeout(()=>{bq=[];bi=0;bshow();bnI=setInterval(bshow,3600)},2500)}rs()}
+ if(on){t0=Date.now();ovS=true;clearTimeout(hideT);tick=setInterval(rs,1000);bnT=setTimeout(()=>{bq=[];bi=0;bshow();bnI=setInterval(bshow,3600)},2500)}else autoHide();rs()}
 /* towns */
-function overpass(q){
- const eps=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter'],cs=eps.map(()=>new AbortController()),errs=[];
- return new Promise((ok,no)=>{let n=0,done=false;
-  eps.forEach((u,i)=>{const to=setTimeout(()=>cs[i].abort(),28000);
-   fetch(u,{method:'POST',body:'data='+encodeURIComponent(q),signal:cs[i].signal}).then(async r=>{if(!r.ok)throw new Error(r.status==429?'server busy':r.status==504||r.status==503?'server overloaded':'server error '+r.status);const j=await r.json();if(!j||!Array.isArray(j.elements))throw new Error('unreadable reply');return j.elements})
-   .then(el=>{clearTimeout(to);if(!done){done=true;cs.forEach((c,k)=>k!==i&&c.abort());ok(el)}})
-   .catch(e=>{clearTimeout(to);if(!done)errs.push(e.name==='AbortError'?'timed out':/fetch|network/i.test(e.message)?'no connection':e.message);if(++n===eps.length&&!done)no(new Error([...new Set(errs)].join(' / ')))})})})}
+const EPS=['https://overpass-api.de/api/interpreter','https://overpass.kumi.systems/api/interpreter','https://overpass.private.coffee/api/interpreter'];
+async function overpass(q,s0,note){const errs=[];
+ for(let k=0;k<4;k++){const ac=new AbortController(),to=setTimeout(()=>ac.abort(),22000);
+  try{const r=await fetch(EPS[(s0+k)%EPS.length],{method:'POST',body:'data='+encodeURIComponent(q),signal:ac.signal});
+   if(!r.ok)throw new Error(r.status==429?'busy':r.status>=500?'overloaded, code '+r.status:'error '+r.status);
+   const t=await r.text();let j;try{j=JSON.parse(t)}catch(e){throw new Error('sent a non-data page, probably overloaded')}
+   if(!j||!Array.isArray(j.elements))throw new Error('unreadable reply');
+   if(!j.elements.length&&j.remark&&/error|timed out|memory/i.test(j.remark))throw new Error('could not finish the search');
+   clearTimeout(to);return j.elements}
+  catch(e){clearTimeout(to);const m=e.name==='AbortError'?'timed out':/fetch|network|load failed/i.test(e.message)?'no connection':e.message;errs.push(m);
+   if(k<3){note&&note('Server '+(k+1)+' failed ('+m+'). Trying another…');await new Promise(r=>setTimeout(r,800*(k+1)))}}}
+ throw new Error([...new Set(errs)].join(' / '))}
 const parse=el=>{const m=new Map();for(const e of el)if(e&&e.tags&&e.tags.name&&isFinite(e.lat)&&isFinite(e.lon))m.set(e.lat.toFixed(4)+','+e.lon.toFixed(4),[e.tags.name,+e.lat.toFixed(4),+e.lon.toFixed(4),RK[e.tags.place]||1,parseInt(e.tags.population)||0]);return[...m.values()]};
 function trim(rawL,c){const g={};for(const t of rawL){const d=hav(c.lat,c.lon,t[1],t[2]);if(d<1.5||d>=100)continue;const k=quad(c.lat,c.lon,t[1],t[2])*4+band(d);(g[k]=g[k]||[]).push([t,d])}
  let o=[];for(const k in g){g[k].sort((x,y)=>y[0][3]-x[0][3]||y[0][4]-x[0][4]||x[1]-y[1]);o=o.concat(g[k].slice(0,10).map(x=>x[0]))}return o}
 const qA=(a,b)=>'[out:json][timeout:25];(node[place~"^(city|town)$"][name](around:40234,'+a+','+b+');node[place~"^(village|suburb)$"][name](around:16100,'+a+','+b+'););out;';
 const qB=(a,b)=>'[out:json][timeout:25];node[place~"^(city|town)$"][name](around:161000,'+a+','+b+');out;';
 function nameIt(c){if(c.gps||!c.name){let n=null,m=1e9;for(const t of c.t||[]){const d=hav(c.lat,c.lon,t[1],t[2]);if(d<m){m=d;n=t[0]}}c.name=n?'Near '+n:'My location'}}
+function setT(c,list,full){c.t=list;c.full=full;c.tc={lat:c.lat,lon:c.lon};c.ts=Date.now();nameIt(c);persist()}
 async function loadTowns(force){
  const c=cur;if(!c)return;
- const moved=c.tc?hav(c.tc.lat,c.tc.lon,c.lat,c.lon):999;
+ if(c.t&&!c.tc)c.tc={lat:c.lat,lon:c.lon};
+ const moved=c.tc?hav(c.tc.lat,c.tc.lon,c.lat,c.lon):0;
  if(!force&&c.t&&c.full&&moved<10){nameIt(c);draw();say('Using towns saved on this device ('+c.t.length+', updated '+ago(c.ts)+').');return}
- if(moved>=10){c.t=null;c.full=false;c.ov={};c.cu={}}
+ if(c.t&&moved>=10){c.t=null;c.full=false;c.ov={};c.cu={}}
  draw();
  if(!navigator.onLine){say(c.t?'You are offline. Showing saved towns from '+ago(c.ts)+'.':'You are offline, so towns cannot be fetched. Reconnect and tap ⟳.',c.t?'w':'e');return}
  const my=++job;busy(true);say('Asking the map servers for nearby towns…');
- let a=null,aErr='',bErr='';
- const pA=overpass(qA(c.lat,c.lon)).then(el=>{a=parse(el);if(my!==job)return;if(!c.t){c.t=trim(a,c);nameIt(c);if(cur===c){draw();say('Nearby towns are shown. Still fetching 25–100 mi…')}}}).catch(e=>{aErr=e.message});
- const pB=overpass(qB(c.lat,c.lon)).then(el=>parse(el)).catch(e=>{bErr=e.message;return null});
+ let a=null,aErr='',bErr='';const note=m=>{if(my===job)say(m)};
+ const pA=overpass(qA(c.lat,c.lon),0,note).then(el=>{a=parse(el);if(my!==job)return;if(!c.t){c.t=trim(a,c);c.tc={lat:c.lat,lon:c.lon};nameIt(c);if(cur===c){draw();say('Nearby towns are shown. Still fetching 25–100 mi…')}}}).catch(e=>{aErr=e.message});
+ const pB=overpass(qB(c.lat,c.lon),1,note).then(parse).catch(e=>{bErr=e.message;return null});
  const b=await pB;await pA;
  if(my!==job)return;busy(false);
- if(b&&!aErr){c.t=trim(a.concat(b),c);c.full=true;c.tc={lat:c.lat,lon:c.lon};c.ts=Date.now();nameIt(c);persist();if(cur===c){draw();say(c.t.length?'Towns up to date. '+c.t.length+' saved on this device.':'No towns found around here. Try another place.',c.t.length?'':'w')}}
- else if(b&&aErr){c.t=trim(b,c);c.full=false;c.ts=Date.now();nameIt(c);persist();if(cur===c){draw();say('Towns loaded, but villages within 10 mi failed ('+aErr+'). Tap ⟳ to retry.','w')}}
- else if(a&&c.t&&!c.full){c.full=false;c.ts=Date.now();nameIt(c);persist();if(cur===c){draw();say('Showing towns within 25 mi only. Far towns failed ('+bErr+'). Tap ⟳ to retry.','w')}}
+ if(b&&!aErr){setT(c,trim(a.concat(b),c),true);if(cur===c){draw();say(c.t.length?'Towns up to date. '+c.t.length+' saved on this device.':'No towns found around here. Try another place.',c.t.length?'':'w')}}
+ else if(b){setT(c,trim(b,c),false);if(cur===c){draw();say('Towns loaded, but villages within 10 mi failed ('+aErr+'). Tap ⟳ to retry.','w')}}
+ else if(a&&c.t&&!c.full){c.ts=Date.now();persist();if(cur===c){draw();say('Showing towns within 25 mi only. Far towns failed ('+bErr+'). Tap ⟳ to retry.','w')}}
  else if(c.t){if(cur===c){draw();say('Could not refresh ('+(bErr||aErr)+'). Showing saved towns from '+ago(c.ts)+'.','w')}}
  else if(cur===c){draw();say('Could not load towns ('+(bErr||aErr)+'). Tap ⟳ to try again.','e')}
 }
@@ -167,19 +179,29 @@ function draw(){
  s+='<path d="M180 '+(C-R+14)+'V'+(C+R-14)+'M'+(C-R+14)+' 180H'+(C+R-14)+'" stroke="'+RG+'"/>';
  for(let i=0;i<=vi;i++){const r=B[i]/S.view*R,p=P(45,r);s+='<text x="'+(p[0]-3)+'" y="'+(p[1]+11)+'" text-anchor="end" font-size="9" fill="#7d828c">'+B[i]+'</text>'}
  [['N',C,C-R],['E',C+R,C],['S',C,C+R],['W',C-R,C]].forEach(a=>s+='<text x="'+a[1]+'" y="'+a[2]+'" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#d5d9e0">'+a[0]+'</text>');
- const g=grid(),lab=(x,y,t)=>'<text x="'+Math.max(26,Math.min(334,x))+'" y="'+Math.max(16,Math.min(352,y<C?y-9:y+17))+'" text-anchor="middle" font-size="12" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">'+esc(t)+'</text>';
- for(let b=0;b<=vi;b++)for(let q=0;q<4;q++){const t=pick(g,q,b);if(!t)continue;const r=t.d/S.view*R,p=P(brg(cur.lat,cur.lon,t.lat,t.lon),r),out=b===vi;
-  s+='<g data-e="'+q+'-'+b+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(out?5.5:4)+'" fill="'+CL[b]+'" opacity="'+(out?1:.35)+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/>'+(out?lab(p[0],p[1],t.n):'')+'</g>'}
- for(let q=0;q<4;q++){const u=cur.cu&&cur.cu[q];if(!u)continue;const d=hav(cur.lat,cur.lon,u.lat,u.lon);if(d>S.view)continue;const p=P(brg(cur.lat,cur.lon,u.lat,u.lon),d/S.view*R);
-  s+='<g data-c="'+q+'"><path d="M'+p[0]+' '+(p[1]-6)+'L'+(p[0]+6)+' '+p[1]+'L'+p[0]+' '+(p[1]+6)+'L'+(p[0]-6)+' '+p[1]+'Z" fill="#ff7eb6"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/>'+lab(p[0],p[1],u.n)+'</g>'}
+ const g=grid(),fc=S.fg==='c',lab=(x,y,t,o)=>'<text opacity="'+o+'" x="'+Math.max(26,Math.min(334,x))+'" y="'+Math.max(16,Math.min(352,y<C?y-9:y+17))+'" text-anchor="middle" font-size="12" fill="#fff" stroke="#000" stroke-width="3" paint-order="stroke">'+esc(t)+'</text>';
+ for(let b=0;b<=vi;b++)for(let q=0;q<4;q++){const t=pick(g,q,b);if(!t)continue;const r=t.d/S.view*R,p=P(brg(cur.lat,cur.lon,t.lat,t.lon),r),out=b===vi,o=!fc&&out?1:.35;
+  s+='<g data-e="'+q+'-'+b+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(out?5.5:4)+'" fill="'+CL[b]+'" opacity="'+o+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/>'+(out?lab(p[0],p[1],t.n,fc?.3:1):'')+'</g>'}
+ for(const k of Object.keys(cur.cu||{})){const u=cur.cu[k];if(!/^\d-\d$/.test(k)||!u)continue;const d=hav(cur.lat,cur.lon,u.lat,u.lon);if(d>S.view)continue;const p=P(brg(cur.lat,cur.lon,u.lat,u.lon),d/S.view*R),o=fc?1:.35,col=CL[band(d)];
+  s+='<g data-c="'+k+'"><path d="M'+(p[0]-7)+' '+p[1]+'H'+(p[0]+7)+'M'+p[0]+' '+(p[1]-7)+'V'+(p[1]+7)+'" stroke="'+col+'" stroke-width="3.2" stroke-linecap="round" opacity="'+o+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/>'+lab(p[0],p[1],u.n,fc?1:.3)+'</g>'}
  s+='<circle cx="180" cy="180" r="5" fill="#fff"/>';
  if(!cur.full&&S.view>25)s+='<text x="180" y="'+(C+R-22)+'" text-anchor="middle" font-size="10" fill="#ffb300">'+(loading?'Far towns still loading…':'Far towns missing. Tap ⟳')+'</text>';
  $('sv').innerHTML=s}
-$('sv').addEventListener('click',e=>{const t=e.target.closest('[data-e]'),c=e.target.closest('[data-c]');if(t){const[q,b]=t.dataset.e.split('-').map(Number);ed={q,b};renderEd();openX('xT')}else if(c){ed={q:+c.dataset.c,b:null};renderEd();openX('xT')}});
+let lpT=null,lpF=0,lpX=0,lpY=0;const sv=$('sv');
+sv.addEventListener('pointerdown',e=>{lpF=0;if(!e.target.closest('[data-e],[data-c]'))return;lpX=e.clientX;lpY=e.clientY;clearTimeout(lpT);lpT=setTimeout(()=>{lpF=1;S.fg=S.fg==='c'?'t':'c';persist();draw();say(S.fg==='c'?'Custom + brightest. Long-press again for towns.':'Towns brightest. Long-press again for custom +.')},450)});
+sv.addEventListener('pointermove',e=>{if(lpT&&Math.hypot(e.clientX-lpX,e.clientY-lpY)>10){clearTimeout(lpT);lpT=null}});
+['pointerup','pointercancel','pointerleave'].forEach(n=>sv.addEventListener(n,()=>{clearTimeout(lpT);lpT=null}));
+sv.addEventListener('contextmenu',e=>e.preventDefault());
+sv.addEventListener('click',e=>{if(lpF){lpF=0;return}if(!cur||!cur.t)return;
+ const t=e.target.closest('[data-e]'),c=e.target.closest('[data-c]');let q,b,tab;
+ if(t){[q,b]=t.dataset.e.split('-').map(Number);tab='t'}else if(c){[q,b]=c.dataset.c.split('-').map(Number);tab='c'}
+ else{const r=sv.getBoundingClientRect(),x=(e.clientX-r.left)/r.width*360-C,y=(e.clientY-r.top)/r.height*360-C,d=Math.hypot(x,y)/R*S.view;if(d>S.view||d<1.5)return;b=band(d);q=Math.floor(((Math.atan2(x,-y)/D+360)%360)/90)%4;tab='c'}
+ openEd(q,b,tab)});
 $('vr').addEventListener('click',e=>{const b=e.target.closest('button');if(b){S.view=+b.dataset.v;persist();draw()}});
 /* expanders */
-function openX(id){closeAll();$('ov').classList.add('show');$(id).classList.add('open')}
-function closeAll(){$('ov').classList.remove('show');document.querySelectorAll('.ex').forEach(x=>x.classList.remove('open'));$('quick').classList.remove('show')}
+function openX(id,nodim){closeAll(1);if(!nodim)$('ov').classList.add('show');$(id).classList.add('open')}
+function closeAll(keep){nstop();const wasT=$('xT').classList.contains('open');$('ov').classList.remove('show');document.querySelectorAll('.ex').forEach(x=>x.classList.remove('open'));$('quick').classList.remove('show');
+ if(wasT){document.body.style.paddingBottom='';if(!keep)scrollTo({top:0,behavior:'smooth'})}}
 $('ov').onclick=closeAll;$('dn').onclick=closeAll;$('qc').onclick=closeAll;$('quick').onclick=e=>{if(e.target.id==='quick')closeAll()};
 $('bL').onclick=()=>{setMode('list');openX('xL')};$('bS').onclick=()=>{setS();openX('xS')};$('bG').onclick=()=>openX('xG');
 let lp=0,lt=null;const lb=$('loc');
@@ -221,29 +243,37 @@ $('mS').onclick=async()=>{
  const nick=$('nick').value.trim().slice(0,16);
  if(draft){if(S.places.length>=6){hint('Max 6 saved. Remove one first.');return}
   cur={id:uid(),nick,name:draft.name,lat:draft.lat,lon:draft.lon,ov:{},cu:{}};S.places.push(cur);draft=null;$('q').value='';$('nick').value='';persist();closeAll();draw();await loadTowns(true)}
- else if(cur&&!cur.id){if(S.places.length>=6){hint('Max 6 saved. Remove one first.');return}cur.id=uid();if(nick)cur.nick=nick;S.places.push(cur);persist();closeAll();draw();say('Saved '+(cur.t?cur.t.length+' towns ':'')+'on this device.')}
+ else if(cur&&!cur.id){if(S.places.length>=6){hint('Max 6 saved. Remove one first.');return}cur.id=uid();cur.gps=0;if(nick)cur.nick=nick;S.places.push(cur);persist();closeAll();draw();say('Saved '+(cur.t?cur.t.length+' towns ':'')+'on this device.')}
  else if(cur&&cur.id){if(nick)cur.nick=nick;persist();closeAll();draw()}
  else hint('Pick a place first.')};
-/* editor: alternative towns + one custom dot per quarter */
-function renderEd(){const q=ed.q,b=ed.b,g=grid(),c=cur.cu&&cur.cu[q];
- $('tt').textContent=QN[q]+(b!=null?' · '+(b?B[b-1]:0)+'–'+B[b]+' mi':' · custom dot');$('tsec').hidden=b==null;
- if(b!=null){const t=pick(g,q,b);$('tc2').textContent=t?'Showing '+t.n+' · '+Math.round(t.d)+' mi. Tap another to swap.':'No town found in this band.';
-  $('ta').innerHTML=g[q][b].slice(0,8).map((x,i)=>'<li data-i="'+i+'"><span class="pn">'+esc(x.n)+(t&&t.n===x.n?' ✓':'')+'</span><span class="hint">'+Math.round(x.d)+' mi</span></li>').join('')}
- $('cn').value=c?c.n:'';$('cadd').textContent=c?'Rename':'Add dot';$('crm').hidden=!c;$('cnu').hidden=!c;$('stp').textContent=step+' mi';
- $('ci').textContent=c?'Dot is '+Math.round(hav(cur.lat,cur.lon,c.lat,c.lon))+' mi away. Nudge it, staying in this quarter.':'One custom dot per quarter. It never changes the real towns.'}
-function setCu(u){cur.cu=cur.cu||{};if(u)cur.cu[ed.q]=u;else delete cur.cu[ed.q];persist();draw();renderEd()}
-$('ta').onclick=e=>{const li=e.target.closest('li');if(!li)return;const x=grid()[ed.q][ed.b][+li.dataset.i];cur.ov=cur.ov||{};cur.ov[ed.q+'-'+ed.b]={n:x.n,lat:x.lat,lon:x.lon};persist();draw();renderEd()};
-$('rst').onclick=()=>{delete cur.ov[ed.q+'-'+ed.b];persist();draw();renderEd()};
+/* editor: alternative towns + custom + per area */
+let nt=null,ni=null,dirty=false;
+function nstop(){clearTimeout(nt);clearInterval(ni);if(dirty){dirty=false;persist()}}
+function openEd(q,b,tab){ed={q,b,tab};renderEd(true);if($('xT').classList.contains('open'))return;openX('xT',1);
+ requestAnimationFrame(()=>{document.body.style.paddingBottom='calc('+($('xT').offsetHeight+12)+'px + env(safe-area-inset-bottom))';document.querySelector('.rw').scrollIntoView({behavior:'smooth',block:'start'})})}
+function info(){const c=cur.cu[ed.q+'-'+ed.b];$('ci').textContent=c?'Dot is '+Math.round(hav(cur.lat,cur.lon,c.lat,c.lon))+' mi away. Hold an arrow to keep moving.':'No custom + in this area yet. Type a nickname, then Add.'}
+function renderEd(full){const q=ed.q,b=ed.b,k=q+'-'+b,g=grid(),c=cur.cu[k];
+ $('tt').textContent=QN[q]+' · '+(b?B[b-1]:0)+'–'+B[b]+' mi';
+ $('tbT').classList.toggle('on',ed.tab==='t');$('tbC').classList.toggle('on',ed.tab==='c');$('tsec').hidden=ed.tab!=='t';$('csec').hidden=ed.tab!=='c';
+ const t=pick(g,q,b);$('tc2').textContent=t?'Showing '+t.n+' · '+Math.round(t.d)+' mi. Tap another to swap.':'No town found in this area.';
+ $('ta').innerHTML=g[q][b].slice(0,8).map((x,i)=>'<li data-i="'+i+'"><span class="pn">'+esc(x.n)+(t&&t.n===x.n?' ✓':'')+'</span><span class="hint">'+Math.round(x.d)+' mi</span></li>').join('');
+ if(full||document.activeElement!==$('cn'))$('cn').value=c?c.n:'';
+ $('cadd').textContent=c?'Rename':'Add';$('crm').hidden=!c;$('cnu').hidden=!c;$('stp').textContent=step+' mi';info()}
+$('tbT').onclick=()=>{ed.tab='t';renderEd(true)};$('tbC').onclick=()=>{ed.tab='c';renderEd(true)};
+function setCu(u){const k=ed.q+'-'+ed.b;if(u)cur.cu[k]=u;else delete cur.cu[k];persist();draw();renderEd(false)}
+$('ta').onclick=e=>{const li=e.target.closest('li');if(!li)return;const x=grid()[ed.q][ed.b][+li.dataset.i];cur.ov[ed.q+'-'+ed.b]={n:x.n,lat:x.lat,lon:x.lon};persist();draw();renderEd(false)};
+$('rst').onclick=()=>{delete cur.ov[ed.q+'-'+ed.b];persist();draw();renderEd(false)};
 $('cadd').onclick=()=>{const n=$('cn').value.trim().slice(0,14);if(!n){$('ci').textContent='Type a nickname first.';return}
- const c=cur.cu&&cur.cu[ed.q];if(c){setCu({n,lat:c.lat,lon:c.lon});return}
- const t=ed.b!=null?pick(grid(),ed.q,ed.b):null,a=(t?brg(cur.lat,cur.lon,t.lat,t.lon):ed.q*90+45)*D,d=t?Math.min(t.d+2,98):12;
+ const c=cur.cu[ed.q+'-'+ed.b];if(c){setCu({n,lat:c.lat,lon:c.lon});return}
+ const lo=ed.b?B[ed.b-1]+.5:2,hi=B[ed.b]-.5,t=pick(grid(),ed.q,ed.b),a=(t?brg(cur.lat,cur.lon,t.lat,t.lon):ed.q*90+45)*D,d=t?Math.max(lo,Math.min(hi,t.d+2)):(lo+hi)/2;
  setCu({n,lat:cur.lat+d*Math.cos(a)/69,lon:cur.lon+d*Math.sin(a)/(69*Math.cos(cur.lat*D))})};
 $('crm').onclick=()=>setCu(null);
 $('stp').onclick=()=>{step=step===1?5:step===5?10:1;$('stp').textContent=step+' mi'};
-$('cnu').onclick=e=>{const b=e.target.closest('[data-n]');if(!b)return;const u=cur.cu[ed.q],[dx,dy]=b.dataset.n.split(',').map(Number),
- lat=u.lat+dy*step/69,lon=u.lon+dx*step/(69*Math.cos(u.lat*D)),d=hav(cur.lat,cur.lon,lat,lon);
- if(quad(cur.lat,cur.lon,lat,lon)!==ed.q||d<1.5||d>99){$('ci').textContent='It must stay inside its quarter and within 1.5–99 mi.';return}
- setCu({n:u.n,lat,lon})};
+function nudge(n){const u=cur.cu[ed.q+'-'+ed.b];if(!u)return;const[dx,dy]=n.split(',').map(Number),lat=u.lat+dy*step/69,lon=u.lon+dx*step/(69*Math.cos(u.lat*D)),d=hav(cur.lat,cur.lon,lat,lon);
+ if(quad(cur.lat,cur.lon,lat,lon)!==ed.q||band(d)!==ed.b||d<1.5){$('ci').textContent='Edge of this area. A + stays inside its own area.';nstop();return}
+ u.lat=lat;u.lon=lon;dirty=true;draw();info()}
+$('cnu').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-n]');if(!b)return;e.preventDefault();nstop();nudge(b.dataset.n);nt=setTimeout(()=>{ni=setInterval(()=>nudge(b.dataset.n),130)},400)});
+['pointerup','pointercancel','pointerleave'].forEach(n=>$('cnu').addEventListener(n,nstop));
 /* settings */
 function setS(){document.querySelectorAll('#uC button,#uS button').forEach(b=>b.classList.toggle('on',b.dataset.v===S.unit||b.dataset.v===S.spd));$('th').textContent=''}
 $('uC').onclick=e=>{const b=e.target.closest('button');if(b){S.unit=b.dataset.v;persist();setS()}};
@@ -258,7 +288,7 @@ function applySnap(t){if(t.length>20000)return'Too large.';let o;try{o=JSON.pars
  S.unit=o.unit;S.spd=o.spd;S.view=o.view;S.places=ps;cur=ps[0]||null;persist();return''}
 $('tp').onclick=async()=>{let t=$('tx').value.trim();if(!t){try{t=await navigator.clipboard.readText()}catch(e){$('th').textContent='Could not read the clipboard. Paste into the box, then press Paste.';return}}
  const err=applySnap(t||'');$('th').textContent=err||'Applied. Custom dots are not part of transfers.';if(!err){setS();draw();loadTowns(false)}};
-$('rf').onclick=async()=>{if(!cur||loading)return;if(cur.gps){job++;busy(true);say('Getting your position…');try{const c=await gpsPos();cur.lat=+c.latitude.toFixed(4);cur.lon=+c.longitude.toFixed(4)}catch(e){say(gerr(e)+' Using last position.','w')}busy(false)}loadTowns(true)};
+$('rf').onclick=async()=>{if(!cur||loading)return;if(cur.gps&&!cur.id){job++;busy(true);say('Getting your position…');try{const c=await gpsPos();cur.lat=+c.latitude.toFixed(4);cur.lon=+c.longitude.toFixed(4)}catch(e){say(gerr(e)+' Using last position.','w')}busy(false)}loadTowns(true)};
 /* resilience */
 addEventListener('offline',()=>say('You are offline. Saved towns still show.','w'));
 addEventListener('online',()=>{if(cur&&!cur.full)loadTowns(false);else say('Back online.')});
@@ -268,6 +298,6 @@ addEventListener('unhandledrejection',e=>say('Unexpected problem: '+((e.reason&&
 draw();
 if(!cur)useGps();
 else{say('Opening '+(cur.nick||cur.name||'your place')+'…');
- if(cur.gps)gpsPos().then(c=>{const la=+c.latitude.toFixed(4),lo=+c.longitude.toFixed(4);if(hav(cur.lat,cur.lon,la,lo)>.3){cur.lat=la;cur.lon=lo;persist()}loadTowns(false)}).catch(e=>{loadTowns(false).then(()=>say(gerr(e)+' Using last position.','w'))});
+ if(cur.gps&&!cur.id)gpsPos().then(c=>{const la=+c.latitude.toFixed(4),lo=+c.longitude.toFixed(4);if(hav(cur.lat,cur.lon,la,lo)>.3){cur.lat=la;cur.lon=lo;persist()}loadTowns(false)}).catch(e=>{loadTowns(false).then(()=>say(gerr(e)+' Using last position.','w'))});
  else loadTowns(false)}
 </script></body></html>
