@@ -85,6 +85,7 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
 #cnu button{font-size:18px;-webkit-user-select:none;user-select:none}
 @keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg)}
 </style></head><body>
 <header>
  <div><h1>My<span>Radar</span></h1><div class="ts"><span id="ts">—</span><button id="rf" title="Refresh">⟳</button></div></div>
@@ -103,7 +104,7 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u10</span>
+ <span class="ver">u11</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -119,13 +120,16 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
  <h3 style="margin-top:14px">⭐ Sites</h3>
  <div class="hint">Save places such as National Trust sites. The ⭐ button under the radar then shows only their names and hides all other names. Add by name or postcode.</div>
  <input id="sq" placeholder="Add a site: name or postcode" autocomplete="off"><div class="hint" id="sh"></div><div class="res" id="sr"></div><ul id="sl"></ul>
+ <h3 style="margin-top:14px">Site lists</h3><ul id="lsl"></ul>
+ <button id="imp" style="width:100%">Add list from file</button><input type="file" id="f" accept=".csv,.txt,text/csv" hidden>
+ <div id="cv" hidden><input id="ln" placeholder="List name" maxlength="30"><div id="cols"></div><div class="hint" id="pv"></div><input id="lv" type="number" min="1" value="1" aria-label="List version"><div class="row"><button id="sv1">Save on this device</button><button id="dl">Download file</button></div></div>
  <h3 style="margin-top:14px">Transfer settings</h3>
  <div class="hint">Copy includes your saved places, nicknames, swapped towns, custom +, sites and settings. Paste replaces what is on this device.</div>
  <textarea id="tx" rows="3" placeholder="Copy, or paste a MyRadar snapshot here"></textarea>
  <div class="row"><button id="tc">Copy</button><button id="tp">Paste</button></div><div class="hint" id="th"></div></div>
 <div class="ex" id="xG"><h3>📖 Guide</h3>
  <p style="margin-bottom:8px">North is up. You are the centre. Each quarter (NE, SE, SW, NW) shows one town per distance band.</p>
- <p style="margin-bottom:8px"><span style="color:#4aa3ff">●</span> 0–10 mi · <span style="color:#ffb300">●</span> 10–25 · <span style="color:#43c463">●</span> 25–50 · <span style="color:#b074ff">●</span> 50–100. Dim dots are closer bands.</p>
+ <p style="margin-bottom:8px">Towns are blue dots and custom places blue +. Distance shows by position from the centre. Dim dots are closer bands. Your sites are amber stars. Each list has its own colour and shape. Beyond 10 mi only the nearest 12 sites are named.</p><p class="hint" id="cred"></p>
  <p style="margin-bottom:8px">Tap any dot to swap its town for another in the same area. Tap an empty area, or a +, to add one custom + with your own nickname to that area. It never changes the real towns. Hold an arrow to keep moving it.</p>
  <p style="margin-bottom:8px">Long-press the place name for saved places. Save keeps the place and its towns on this device.</p>
  <p style="margin-bottom:8px">Long-press any dot or + to switch which group is bright: towns, or your custom +. Messages appear over the radar. The chat between the two logos is just company while you wait.</p>
@@ -143,21 +147,21 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
   <div class="row" id="cnu"><button data-n="-1,0">◀</button><button data-n="0,1">▲</button><button data-n="0,-1">▼</button><button data-n="1,0">▶</button><button id="stp" style="font-size:13px">1 mi</button></div></div></div>
 <div id="quick"><div><h3 style="margin-bottom:6px">Saved places</h3><ul id="ql"></ul><button id="qc" style="width:100%;margin-top:8px">Cancel</button></div></div>
 <script>
-const $=id=>document.getElementById(id),D=Math.PI/180,B=[10,25,50,100],CL=['#4aa3ff','#ffb300','#43c463','#b074ff'],RK={city:3,town:2,suburb:1,village:1},QN=['NE','SE','SW','NW'];
+const $=id=>document.getElementById(id),D=Math.PI/180,B=[10,25,50,100],BL='#4aa3ff',SH={square:'#43c463',triangle:'#b074ff',diamond:'#ff6b6b'},RK={city:3,town:2,suburb:1,village:1},QN=['NE','SE','SW','NW'];
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),uid=()=>Date.now().toString(36)+Math.random().toString(36).slice(2,5);
 function hav(a,b,c,d){const x=Math.sin((c-a)*D/2)**2+Math.cos(a*D)*Math.cos(c*D)*Math.sin((d-b)*D/2)**2;return 3958.8*2*Math.asin(Math.sqrt(x))}
 function brg(a,b,c,d){const y=Math.sin((d-b)*D)*Math.cos(c*D),x=Math.cos(a*D)*Math.sin(c*D)-Math.sin(a*D)*Math.cos(c*D)*Math.cos((d-b)*D);return(Math.atan2(y,x)/D+360)%360}
 const band=d=>d<10?0:d<25?1:d<50?2:3,quad=(a,b,c,d)=>Math.floor(brg(a,b,c,d)/90)%4;
 const ago=ts=>{if(!ts)return'unknown';const m=Math.round((Date.now()-ts)/60000);return m<1?'just now':m<60?m+' min ago':m<1440?Math.round(m/60)+' h ago':Math.round(m/1440)+' days ago'};
 /* state + safe load */
-let S={ver:3,places:[],curId:null,last:null,unit:'C',spd:'mph',view:50,fg:'t',cmp:true,wxl:'m',hrs:true,sites:[],sitesOn:false,here:null},cur=null,mode='list',draft=null,ed=null,step=1,loading=false,job=0,nos=false,bad=0,raw=null;
+let S={ver:3,places:[],curId:null,last:null,unit:'C',spd:'mph',view:50,fg:'t',cmp:true,wxl:'m',hrs:true,sites:[],sitesOn:false,lsOn:{},priv:[],here:null},cur=null,mode='list',draft=null,ed=null,step=1,loading=false,job=0,nos=false,bad=0,raw=null;
 const vp=p=>p&&typeof p==='object'&&typeof p.lat==='number'&&typeof p.lon==='number'&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&(!p.t||Array.isArray(p.t));
 try{raw=localStorage.getItem('myradar')}catch(e){nos=true}
 try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view;if(['t','c'].includes(j.fg))S.fg=j.fg;if(typeof j.cmp==='boolean')S.cmp=j.cmp;if(typeof j.hrs==='boolean')S.hrs=j.hrs;if(['b','m'].includes(j.wxl))S.wxl=j.wxl}}catch(e){bad=1}
 function mig(p){if(!p)return;p.ov=p.ov||{};p.cu=p.cu||{};for(const k of Object.keys(p.cu)){if(/^\d-\d$/.test(k))continue;const u=p.cu[k];delete p.cu[k];if(u&&typeof u.lat==='number'&&typeof u.lon==='number'){const nk=quad(p.lat,p.lon,u.lat,u.lon)+'-'+band(hav(p.lat,p.lon,u.lat,u.lon));if(!p.cu[nk])p.cu[nk]=u}}}
-try{const j2=JSON.parse(raw||'null');if(j2){if(vp(j2.here))S.here=j2.here;if(Array.isArray(j2.sites))S.sites=j2.sites.filter(u=>u&&typeof u.n==='string'&&typeof u.lat==='number'&&typeof u.lon==='number').slice(0,60);S.sitesOn=!!j2.sitesOn&&S.sites.length>0}}catch(e){}
+try{const j2=JSON.parse(raw||'null');if(j2){if(vp(j2.here))S.here=j2.here;if(Array.isArray(j2.sites))S.sites=j2.sites.filter(u=>u&&typeof u.n==='string'&&typeof u.lat==='number'&&typeof u.lon==='number').slice(0,60);S.sitesOn=!!j2.sitesOn;if(j2.lsOn&&typeof j2.lsOn==='object')S.lsOn=j2.lsOn;if(Array.isArray(j2.priv))S.priv=j2.priv.filter(l=>l&&l.id&&Array.isArray(l.places))}}catch(e){}
 if(!S.here&&S.last&&S.last.gps){S.here=S.last;S.here.id='here';S.here.here=1;S.here.nick='Current location';if(!S.curId)S.curId='here';S.last=null}
-S.places.forEach(mig);mig(S.last);mig(S.here);S.ver=4;
+S.places.forEach(mig);mig(S.last);mig(S.here);S.ver=5;
 cur=S.curId==='here'?S.here:S.curId?S.places.find(p=>p.id===S.curId)||null:S.last;
 function persist(){S.last=cur&&!cur.id?cur:null;S.curId=cur&&cur.id?cur.id:null;try{localStorage.setItem('myradar',JSON.stringify(S));return true}catch(e){nos=true;rs();return false}}
 /* status line + banter */
@@ -200,7 +204,7 @@ async function useBundle(c){
  return o.some(t=>hav(c.lat,c.lon,t[1],t[2])<=25)?o:false}
 function setT(c,list,full){c.t=list;c.full=full;c.tc={lat:c.lat,lon:c.lon};c.ts=Date.now();nameIt(c);persist()}
 async function loadTowns(force){
- const c=cur;if(!c)return;loadWx(false);
+ const c=cur;if(!c)return;loadWx(false);loadLists();
  if(c.t&&!c.tc)c.tc={lat:c.lat,lon:c.lon};
  if(c.t&&c.full===undefined){c.full=c.t.some(t=>hav(c.lat,c.lon,t[1],t[2])>=25);persist()}
  const moved=c.tc?hav(c.tc.lat,c.tc.lon,c.lat,c.lon):0;
@@ -312,7 +316,7 @@ function drawWx(){const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Se
  const w=cur&&cur.wx,ok=w&&w.v&&w.n&&w.v[0]&&w.v[0].length>=9,old=ok&&Date.now()-w.ts>900000,i=B.indexOf(S.view);$('rw').classList.add('mir');
  for(let q=0;q<4;q++){const e=$('w'+q);e.innerHTML=cornerHTML(ok?(S.hrs?w.v:w.n)[1+i*4+q]:null,q===1||q===2);e.classList.toggle('stale',!!old)}
  $('wci').innerHTML=centreHTML(ok?w.v[0]:null);$('wc').classList.toggle('stale',!!old);
- const h=$('hrs');h.style.display=i?'block':'none';h.textContent=S.hrs?'+'+i+'h':'Now';h.style.background=CL[i]}
+ const h=$('hrs');h.style.display=i?'block':'none';h.textContent=S.hrs?'+'+i+'h':'Now';h.style.background=BL}
 $('rw').addEventListener('click',e=>{if(e.target.closest('#hrs')){S.hrs=!S.hrs;persist();draw();say(S.hrs?'Corners show the forecast hours ahead.':'Corners show weather Now.')}});
 /* radar */
 const C=180,R=170,RG='#3a3d45',P=(a,r)=>[C+r*Math.sin(a*D),C-r*Math.cos(a*D)];
@@ -348,18 +352,18 @@ function draw(){
  s+='<path d="M180 '+(C-R+14)+'V'+(C+R-14)+'M'+(C-R+14)+' 180H'+(C+R-14)+'" stroke="'+RG+'"/>';
  for(let i=0;i<=vi;i++){const r=B[i]/S.view*R,p=P(45,r);s+='<text x="'+(p[0]-3)+'" y="'+(p[1]+11)+'" text-anchor="end" font-size="9" fill="#7d828c">'+B[i]+'</text>'}
  [['N',C,C-R],['E',C+R,C],['S',C,C+R],['W',C-R,C]].forEach(a=>s+='<circle cx="'+a[1]+'" cy="'+a[2]+'" r="8" fill="#000"/><text x="'+a[1]+'" y="'+a[2]+'" text-anchor="middle" dominant-baseline="central" font-size="11" font-weight="700" fill="#d5d9e0">'+a[0]+'</text>');
- const g=grid(),fc=S.fg==='c',sit=S.sitesOn&&S.sites.length>0,mks=[[C-8,C-8,16,16]],labs=[],ring=[];
+ const g=grid(),fc=S.fg==='c',sit=S.sitesOn&&hasL(),mks=[[C-8,C-8,16,16]],labs=[],ring=[];
  for(let i=0;i<=vi;i++){const p=P(45,B[i]/S.view*R);ring.push([p[0]-18,p[1]+1,17,12])}
  for(let b=0;b<=vi;b++)for(let q=0;q<4;q++){const t=pick(g,q,b);if(!t)continue;const r=t.d/S.view*R,p=P(brg(cur.lat,cur.lon,t.lat,t.lon),r),out=b===vi,o=!fc&&out?1:.4;
   mks.push([p[0]-8,p[1]-8,16,16]);
-  s+='<g data-e="'+q+'-'+b+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(out?5.5:4)+'" fill="'+CL[b]+'" opacity="'+o+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/></g>';
+  s+='<g data-e="'+q+'-'+b+'"><circle cx="'+p[0]+'" cy="'+p[1]+'" r="'+(out?5.5:4)+'" fill="'+BL+'" opacity="'+o+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/></g>';
   if(out&&!sit)labs.push({x:p[0],y:p[1],t:t.n,o:fc?.35:1})}
- for(const k of Object.keys(cur.cu||{})){const u=cur.cu[k];if(!/^\d-\d$/.test(k)||!u)continue;const d=hav(cur.lat,cur.lon,u.lat,u.lon);if(d>S.view)continue;const p=P(brg(cur.lat,cur.lon,u.lat,u.lon),d/S.view*R),o=fc?1:.4,col=CL[band(d)];
+ for(const k of Object.keys(cur.cu||{})){const u=cur.cu[k];if(!/^\d-\d$/.test(k)||!u)continue;const d=hav(cur.lat,cur.lon,u.lat,u.lon);if(d>S.view)continue;const p=P(brg(cur.lat,cur.lon,u.lat,u.lon),d/S.view*R),o=fc?1:.4,col=BL;
   mks.push([p[0]-9,p[1]-9,18,18]);
   s+='<g data-c="'+k+'"><path d="M'+(p[0]-7)+' '+p[1]+'H'+(p[0]+7)+'M'+p[0]+' '+(p[1]-7)+'V'+(p[1]+7)+'" stroke="'+col+'" stroke-width="3.2" stroke-linecap="round" opacity="'+o+'"/><circle cx="'+p[0]+'" cy="'+p[1]+'" r="16" fill="transparent"/></g>';
   if(!sit)labs.unshift({x:p[0],y:p[1],t:u.n,o:fc?1:.35})}
- if(sit)for(const u of S.sites){const d=hav(cur.lat,cur.lon,u.lat,u.lon);if(d>S.view||d<1)continue;const p=P(brg(cur.lat,cur.lon,u.lat,u.lon),d/S.view*R);
-  mks.push([p[0]-9,p[1]-9,18,18]);s+='<path d="'+star(p[0],p[1],8.5)+'" fill="'+CL[band(d)]+'" stroke="#000" stroke-width="1"/>';labs.unshift({x:p[0],y:p[1],t:u.n,o:1})}
+ if(sit){const a=S.sites.map(u=>[u.n,u.lat,u.lon,'star','#ffb300']);for(const l of allL())if(isOn(l))for(const u of(cur.ls&&cur.ls[l.id]||{s:[]}).s)a.push([...u,l.shape,SH[l.shape]]);
+  a.map(u=>[hav(cur.lat,cur.lon,u[1],u[2]),u]).filter(x=>x[0]>=1&&x[0]<=S.view).sort((x,y)=>x[0]-y[0]).forEach(([d,u],i)=>{const p=P(brg(cur.lat,cur.lon,u[1],u[2]),d/S.view*R);mks.push([p[0]-9,p[1]-9,18,18]);s+='<path d="'+mark(u[3],p[0],p[1])+'" fill="'+u[4]+'" stroke="#000"/>';if(S.view==10||i<12)labs.push({x:p[0],y:p[1],t:u[0],o:1})})}
  s+=placeLabels(labs,obstacles().concat(ring),mks);
  s+='<circle cx="180" cy="180" r="5" fill="#fff"/>';
  if(cur.full===false&&S.view>25)s+='<text x="180" y="'+(C+R-22)+'" text-anchor="middle" font-size="10" fill="#ffb300">'+(loading?'Far towns still loading…':'Far towns missing. Tap ⟳')+'</text>';
@@ -456,7 +460,7 @@ function nudge(n){const u=cur.cu[ed.q+'-'+ed.b];if(!u)return;const[dx,dy]=n.spli
 $('cnu').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-n]');if(!b)return;e.preventDefault();nstop();nudge(b.dataset.n);nt=setTimeout(()=>{ni=setInterval(()=>nudge(b.dataset.n),130)},400)});
 ['pointerup','pointercancel','pointerleave'].forEach(n=>$('cnu').addEventListener(n,nstop));
 /* settings */
-function setS(){document.querySelectorAll('#uC button,#uS button').forEach(b=>{const p=b.parentNode.id,v=b.dataset.v;b.classList.toggle('on',p==='uC'?v===S.unit:v===S.spd)});$('th').textContent='';renderSites()}
+function setS(){renderLists();document.querySelectorAll('#uC button,#uS button').forEach(b=>{const p=b.parentNode.id,v=b.dataset.v;b.classList.toggle('on',p==='uC'?v===S.unit:v===S.spd)});$('th').textContent='';renderSites()}
 $('uC').onclick=e=>{const b=e.target.closest('button');if(b){S.unit=b.dataset.v;persist();setS();drawWx()}};
 $('uS').onclick=e=>{const b=e.target.closest('button');if(b){S.spd=b.dataset.v;persist();setS();drawWx()}};
 
@@ -469,9 +473,9 @@ $('sq').oninput=()=>{clearTimeout(sqT);sqT=setTimeout(siteSearch,700)};
 $('sr').onclick=e=>{const b=e.target.closest('button');if(!b)return;const v=$('sr').r[+b.dataset.i];if(S.sites.length>=60){$('sh').textContent='Max 60 sites. Remove one first.';return}
  const n=v.name.split(',')[0].trim().slice(0,22);if(S.sites.some(u=>u.n===n&&hav(u.lat,u.lon,v.lat,v.lon)<.3)){$('sh').textContent='Already saved.';return}
  S.sites.push({n,lat:+v.lat.toFixed(4),lon:+v.lon.toFixed(4)});persist();$('sr').innerHTML='';$('sq').value='';$('sh').textContent='Saved '+n+'.';renderSites();draw()};
-$('sl').onclick=e=>{const b=e.target.closest('[data-sd]');if(b){S.sites.splice(+b.dataset.sd,1);if(!S.sites.length)S.sitesOn=false;persist();renderSites();draw()}};
-$('bT').onclick=()=>{if(!S.sites.length){setS();openX('xS');$('sh').textContent='Add some sites first, then tap ⭐.';return}S.sitesOn=!S.sitesOn;persist();renderSites();draw();say(S.sitesOn?'Sites only: all other names are hidden.':'Names are back on.')};
-const snap=()=>JSON.stringify({app:'MyRadar',v:2,unit:S.unit,spd:S.spd,view:S.view,fg:S.fg,hrs:S.hrs,sitesOn:S.sitesOn,sites:S.sites,cur:cur&&cur.id&&!cur.here?S.places.findIndex(p=>p.id===cur.id):-1,places:S.places.map(p=>({nick:p.nick||'',name:p.name||'',lat:p.lat,lon:p.lon,ov:p.ov||{},cu:p.cu||{}}))});
+$('sl').onclick=e=>{const b=e.target.closest('[data-sd]');if(b){S.sites.splice(+b.dataset.sd,1);persist();renderSites();draw()}};
+$('bT').onclick=()=>{if(lpS){lpS=0;return}if(!hasL()){setS();openX('xS');$('sh').textContent='Add some sites first, then tap ⭐.';return}S.sitesOn=!S.sitesOn;persist();renderSites();draw();say(S.sitesOn?'Sites only: all other names are hidden.':'Names are back on.')};
+const snap=()=>JSON.stringify({app:'MyRadar',v:2,unit:S.unit,spd:S.spd,view:S.view,fg:S.fg,hrs:S.hrs,sitesOn:S.sitesOn,lsOn:S.lsOn,sites:S.sites,cur:cur&&cur.id&&!cur.here?S.places.findIndex(p=>p.id===cur.id):-1,places:S.places.map(p=>({nick:p.nick||'',name:p.name||'',lat:p.lat,lon:p.lon,ov:p.ov||{},cu:p.cu||{}}))});
 $('tc').onclick=async()=>{const t=snap();$('tx').value=t;try{await navigator.clipboard.writeText(t);$('th').textContent='Copied.'}catch(e){$('tx').select();$('th').textContent='Your browser blocked automatic copy. Select the text and copy it.'}};
 const okPt=(p,n)=>p&&typeof p.n==='string'&&p.n.length<=n&&typeof p.lat==='number'&&typeof p.lon==='number'&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180;
 function okMap(m,n){if(m===undefined)return{};if(!m||typeof m!=='object'||Array.isArray(m))return null;const ks=Object.keys(m);if(ks.length>16)return null;const o={};for(const k of ks){if(!/^[0-3]-[0-3]$/.test(k)||!okPt(m[k],n))return null;o[k]={n:m[k].n,lat:m[k].lat,lon:m[k].lon}}return o}
@@ -481,21 +485,64 @@ function applySnap(t){if(t.length>80000)return'Too large.';let o;try{o=JSON.pars
  if((o.cmp!==undefined&&typeof o.cmp!=='boolean')||(o.wxl!==undefined&&!['b','m'].includes(o.wxl))||(o.fg!==undefined&&!['t','c'].includes(o.fg))||(o.sitesOn!==undefined&&typeof o.sitesOn!=='boolean')||(o.hrs!==undefined&&typeof o.hrs!=='boolean'))return'Bad settings.';
  if(!Array.isArray(o.places)||o.places.length>6)return'Bad places.';
  let sites=[];if(o.sites!==undefined){if(!Array.isArray(o.sites)||o.sites.length>60)return'Bad sites.';for(const u of o.sites){if(!okPt(u,22))return'Bad sites.';sites.push({n:u.n,lat:u.lat,lon:u.lon})}}
+ if(o.lsOn!==undefined&&(!o.lsOn||typeof o.lsOn!=='object'||Object.values(o.lsOn).some(v=>typeof v!=='boolean')))return'Bad lists.';
  const ps=[];
  for(const p of o.places){if(!p||typeof p.name!=='string'||typeof p.nick!=='string'||p.name.length>80||p.nick.length>16||typeof p.lat!=='number'||typeof p.lon!=='number'||!(Math.abs(p.lat)<=90)||!(Math.abs(p.lon)<=180))return'Bad place.';
   const ov=okMap(p.ov,40),cu=okMap(p.cu,14);if(!ov||!cu)return'Bad custom entries.';ps.push({id:uid(),nick:p.nick,name:p.name,lat:p.lat,lon:p.lon,ov,cu})}
  S.unit=o.unit;S.spd=o.spd;S.view=o.view;if(o.cmp!==undefined)S.cmp=o.cmp;if(o.hrs!==undefined)S.hrs=o.hrs;if(o.fg)S.fg=o.fg;
- if(o.sites!==undefined){S.sites=sites;S.sitesOn=!!o.sitesOn&&sites.length>0}
+ if(o.sites!==undefined){S.sites=sites;S.sitesOn=!!o.sitesOn}if(o.lsOn)S.lsOn=o.lsOn;
  S.places=ps;cur=(o.cur===-1&&S.here)?S.here:ps[Number.isInteger(o.cur)&&o.cur>=0&&o.cur<ps.length?o.cur:0]||S.here||null;persist();return''}
 $('tp').onclick=async()=>{let t=$('tx').value.trim();if(!t){try{t=await navigator.clipboard.readText()}catch(e){$('th').textContent='Your browser blocked clipboard access. Paste into the box, then press Paste.';return}}
  const err=applySnap(t||'');$('th').textContent=err||'Applied: '+S.places.length+' place'+(S.places.length==1?'':'s')+' with their custom entries and settings.';if(!err){setS();draw();loadTowns(false)}};
-$('rf').onclick=async()=>{if(!cur)return;loadWx(true);if(loading)return;if(cur.here||(cur.gps&&!cur.id)){job++;busy(true);say('Getting your position…');try{const c=await gpsPos();cur.lat=+c.latitude.toFixed(4);cur.lon=+c.longitude.toFixed(4)}catch(e){say(gerr(e)+' Using last position.','w')}busy(false)}loadTowns(true)};
+$('rf').onclick=async()=>{if(!cur)return;loadWx(true);loadLists(true);if(loading)return;if(cur.here||(cur.gps&&!cur.id)){job++;busy(true);say('Getting your position…');try{const c=await gpsPos();cur.lat=+c.latitude.toFixed(4);cur.lon=+c.longitude.toFixed(4)}catch(e){say(gerr(e)+' Using last position.','w')}busy(false)}loadTowns(true)};
 /* resilience */
 document.addEventListener('visibilitychange',()=>{if(!document.hidden)loadWx(false)});
 addEventListener('offline',()=>say('You are offline. Saved towns still show.','w'));
 addEventListener('online',()=>{loadWx(false);if(cur&&!cur.t)loadTowns(false);else say('Back online.')});
 addEventListener('error',e=>say('Unexpected problem: '+(e.message||'unknown')+'. Tap ⟳ or reload.','e'));
 addEventListener('unhandledrejection',e=>say('Unexpected problem: '+((e.reason&&e.reason.message)||'unknown')+'. Tap ⟳ or reload.','e'));
+/* lists */
+let LS=[],got={},lpS=0,rows=[];
+const allL=()=>[...LS,...S.priv].slice(0,3),isOn=l=>S.lsOn[l.id]??l.on!==false,hasL=()=>S.sites.length>0||allL().some(isOn);
+const mark=(k,x,y)=>k==='star'?star(x,y,8.5):'M'+(k==='square'?[[-6,-6],[6,-6],[6,6],[-6,6]]:k==='triangle'?[[0,-8],[7,5],[-7,5]]:[[0,-8],[7,0],[0,8],[-7,0]]).map(p=>(x+p[0])+' '+(y+p[1])).join('L')+'Z';
+const okRow=r=>Array.isArray(r)&&typeof r[0]==='string'&&Math.abs(r[1])<=90&&Math.abs(r[2])<=180;
+async function getJ(f){const r=await fetch('lists/'+f,{cache:'no-cache'});if(!r.ok)throw r.status;return r.json()}
+let idx=null;
+async function loadLists(force){const c=cur;if(force){idx=null;got={}}
+ try{idx=idx||getJ('index.json');const j=await idx;LS=j.lists.filter(l=>l.id&&l.file&&SH[l.shape])}catch(e){idx=null;if(e!==404)wsay('The list index did not load from the server. Saved sites still show.','w')}
+ let cred='';for(const l of allL()){if(!c||!isOn(l))continue;
+  let d=l.places?l:null;
+  if(!d)try{got[l.id]=got[l.id]||getJ(l.file);d=await got[l.id];if(!Array.isArray(d.places))throw 0}catch(e){delete got[l.id];d=null;wsay('The '+l.name+' list did not load from the server. Saved sites still show.','w')}
+  if(!d)continue;cred+=l.name+': '+(d.credit||'no credit given')+'. ';
+  c.ls=c.ls||{};const o=c.ls[l.id];
+  if(!o||o.v!==d.version||hav(o.at[0],o.at[1],c.lat,c.lon)>=10)c.ls[l.id]={v:d.version,at:[c.lat,c.lon],s:d.places.filter(r=>okRow(r)&&hav(c.lat,c.lon,r[1],r[2])<=100).map(r=>[r[0].slice(0,22),r[1],r[2]])}}
+ $('cred').textContent=cred;if(c===cur){persist();draw();renderLists()}}
+function renderLists(){$('lsl').innerHTML=allL().map(l=>'<li><span class="pn" style="color:'+SH[l.shape]+'">'+({square:'■',triangle:'▲',diamond:'◆'})[l.shape]+' '+esc(l.name)+'</span><button data-t="'+esc(l.id)+'" class="'+(isOn(l)?'on':'')+'">'+(isOn(l)?'On':'Off')+'</button>'+(l.places?'<button data-x="'+esc(l.id)+'">Remove</button>':'')+'</li>').join('')||'<li class="hint">No lists yet.</li>'}
+$('lsl').onclick=e=>{const b=e.target.closest('button');if(!b)return;const{t,x}=b.dataset;
+ if(t)S.lsOn[t]=!isOn(allL().find(l=>l.id===t));else{S.priv=S.priv.filter(l=>l.id!==x);for(const p of[...S.places,S.here,cur])if(p&&p.ls)delete p.ls[x]}
+ persist();renderLists();draw();loadLists()};
+$('bT').onpointerdown=()=>{lpS=0;lt=setTimeout(()=>{lpS=1;setS();openX('xS')},450)};['pointerup','pointerleave','pointercancel'].forEach(n=>$('bT').addEventListener(n,()=>clearTimeout(lt)));
+/* converter */
+function csv(t){t=t.replace(/^\uFEFF/,'');const h=t.split('\n')[0],D=h.split(';').length>h.split(',').length?';':',',out=[[]];let v='',q=0;
+ for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'){if(t[i+1]==='"'){v+='"';i++}else q=0}else v+=c}else if(c==='"'&&!v)q=1;else if(c===D){out.at(-1).push(v);v=''}else if(c==='\n'){out.at(-1).push(v);v='';out.push([])}else if(c!=='\r')v+=c}
+ out.at(-1).push(v);return out.filter(r=>r.some(x=>x.trim()))}
+const F=[['name',['name','title','site']],['short name',['short_name']],['latitude',['lat','latitude']],['longitude',['lon','lng','long','longitude']]];
+let good=[];
+function prev(){const[n,sn,a,o]=[...$('cols').querySelectorAll('select')].map(e=>+e.value);good=[];let bad=0,dup=0,sw=0;
+ for(const r of rows.slice(1)){const nm=((r[sn]||'').trim()||(r[n]||'').trim()).slice(0,22),num=i=>(r[i]||'').trim()?Number(r[i]):NaN,la=num(a),lo=num(o);
+  if(Math.abs(la)<12&&lo>35&&lo<72||Math.abs(la)>90&&Math.abs(lo)<=90)sw++;
+  if(!nm||!okRow([nm,la,lo])){bad++;continue}if(good.some(g=>g[0]===nm&&hav(g[1],g[2],la,lo)<.3)){dup++;continue}good.push([nm,la,lo])}
+ $('pv').textContent='Valid '+good.length+', invalid '+bad+', duplicates '+dup+'.'+(sw?' Warning: '+sw+' rows look like latitude and longitude are swapped.':'')}
+$('imp').onclick=()=>$('f').click();
+$('f').onchange=async()=>{const f=$('f').files[0];if(!f)return;rows=csv(await f.text());$('f').value='';if(rows.length<2){$('cv').hidden=false;$('pv').textContent='No data rows found.';good=[];return}
+ const h=rows[0].map(x=>x.trim().toLowerCase());$('cols').innerHTML=F.map(([l,k])=>{const g=h.findIndex(x=>k.includes(x));return'<label class="hint">'+l+'<select><option value="-1">none</option>'+rows[0].map((x,i)=>'<option value="'+i+'"'+(i===g?' selected':'')+'>'+esc(x)+'</option>').join('')+'</select></label>'}).join('');
+ $('ln').value=f.name.replace(/\.\w+$/,'').slice(0,30);$('cv').hidden=false;prev()};
+$('cols').onchange=prev;
+const meta=()=>{const name=$('ln').value.trim()||'My list';return{name,id:name.toLowerCase().replace(/[^a-z0-9]+/g,'-')||'list'}};
+$('sv1').onclick=()=>{if(!good.length)return;const sh=Object.keys(SH).find(k=>!allL().some(l=>l.shape===k)),m=meta();
+ if(!sh){$('pv').textContent='Max 3 lists. Remove one first.';return}if(good.length>3000){$('pv').textContent='Over 3000 rows. Too large to save on this device.';return}
+ S.priv.push({id:'p-'+uid(),name:m.name,shape:sh,version:1,places:good});if(!persist()){S.priv.pop();return}$('cv').hidden=true;renderLists();loadLists()};
+$('dl').onclick=()=>{if(!good.length)return;const m=meta(),a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify({v:1,...m,version:+$('lv').value||1,source:'',credit:'',places:good})],{type:'application/json'}));a.download=m.id+'.json';a.click()};
 /* start */
 renderSites();draw();
 if(!cur)useGps();
