@@ -86,6 +86,11 @@ ul{list-style:none}li{display:flex;align-items:center;gap:8px;padding:10px 0;bor
 @keyframes sp{to{transform:rotate(360deg)}}.spin{animation:sp 1s linear infinite}
 @media(prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
 select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg)}
+#vr{position:relative}#vr em{position:absolute;left:25%;top:50%;transform:translate(-50%,-50%);font:normal 10px sans-serif;color:#999;white-space:nowrap;pointer-events:none;z-index:2}
+.wx{cursor:pointer;pointer-events:auto}.wdir{margin-left:4px;font-weight:700}
+#dr{display:flex;gap:6px;margin-top:6px;align-items:center}#dr button{flex:1}#dr small{display:block;font-size:10px}#dr span{flex:1;text-align:center;color:var(--mu);white-space:nowrap}
+#gx{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#000;color:#fff;font-size:11px;padding:4px;overflow-y:auto}#gx[hidden]{display:none}#gx i{font-style:normal;margin-left:8px}#gx svg{display:block;font-size:10px;touch-action:pan-y}
+.gn{display:flex;gap:4px;margin-bottom:3px}.gn button{flex:1;padding:6px 0;font-size:12px}
 </style></head><body>
 <header>
  <div><h1>My<span>Radar</span></h1><div class="ts"><span id="ts">—</span><button id="rf" title="Refresh">⟳</button></div></div>
@@ -104,7 +109,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u13</span>
+ <span class="ver">u14</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -116,7 +121,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="ex" id="xS"><h3>⚙️ Settings</h3>
  <div class="row" id="uC"><button data-v="C">°C</button><button data-v="F">°F</button></div>
  <div class="row" id="uS"><button data-v="mph">mph</button><button data-v="kph">km/h</button></div>
-  <div class="hint">Corner weather shows actual values. The orange figure is how much warmer (▲) or cooler (▼) it feels than the actual temperature, or a dash if there is no difference. Tap the coloured tab on the right edge to switch the corners between hours ahead and Now.</div>
+  <div class="hint">Corner weather shows actual values. The orange figure is how much warmer (▲) or cooler (▼) it feels than the actual temperature, or a dash if there is no difference. Tap a corner for its graphs.</div>
  <h3 style="margin-top:14px">⭐ Sites</h3>
  <div class="hint">Save places such as National Trust sites. The ⭐ button under the radar then shows only their names and hides all other names. Add by name or postcode.</div>
  <input id="sq" placeholder="Add a site: name or postcode" autocomplete="off"><div class="hint" id="sh"></div><div class="res" id="sr"></div><ul id="sl"></ul>
@@ -134,7 +139,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
  <p style="margin-bottom:8px">Long-press the place name for saved places. Save keeps the place and its towns on this device.</p>
  <p style="margin-bottom:8px">Long-press any dot or + to switch which group is bright: towns, or your custom +. Messages appear over the radar. The chat between the two logos is just company while you wait.</p>
  <p style="margin-bottom:8px">Warnings stay on screen until you tap them.</p>
- <p style="margin-bottom:8px">Weather: the centre is your place now. Each corner is the radar's edge on that diagonal, for the time on the coloured tab at the right edge (+1h, +2h, +3h). Tap the tab to switch between hours ahead and Now. RAIN: chance of rain (%) over the heaviest hour of rain in the next three (mm/hr). Red: temperature. Orange: how much warmer (▲) or cooler (▼) it feels, or a dash if there is no difference. WIND: gust (hollow) over wind speed.</p>
+ <p style="margin-bottom:8px">Weather: the centre is your place now. Each corner is the radar's edge on that diagonal. Tap a corner for graphs: Today or Tomorrow. RAIN: chance of rain (%) over the heaviest hour of rain in the next three (mm/hr). Red: temperature. Orange: how much warmer (▲) or cooler (▼) it feels, or a dash if there is no difference. WIND: gust (hollow) over wind speed.</p>
  <p style="margin-bottom:8px">Current location: the first place in your list. It always follows where you are and cannot be edited.</p>
  <p style="margin-bottom:8px">⭐ Sites: save places in Settings. The ⭐ button then shows only their names and hides every other name.</p>
  <p style="margin-bottom:8px">Save to your Home Screen. iPhone (Safari): tap Share, then Add to Home Screen. Android (Chrome): tap ⋮, then Add to Home screen. Your places, custom + and settings are stored in this browser on this device. If the Home Screen copy opens empty, go to Settings, press Copy in the browser version, and Paste in the Home Screen one. If an old icon shows, remove it and add it again.</p>
@@ -157,7 +162,7 @@ const ago=ts=>{if(!ts)return'unknown';const m=Math.round((Date.now()-ts)/60000);
 let S={ver:3,places:[],curId:null,last:null,unit:'C',spd:'mph',view:50,fg:'t',cmp:true,wxl:'m',hrs:true,sites:[],sitesOn:false,lsOn:{},priv:[],here:null},cur=null,mode='list',draft=null,ed=null,step=1,loading=false,job=0,nos=false,bad=0,raw=null;
 const vp=p=>p&&typeof p==='object'&&typeof p.lat==='number'&&typeof p.lon==='number'&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&(!p.t||Array.isArray(p.t));
 try{raw=localStorage.getItem('myradar')}catch(e){nos=true}
-try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view;if(['t','c'].includes(j.fg))S.fg=j.fg;if(typeof j.cmp==='boolean')S.cmp=j.cmp;if(typeof j.hrs==='boolean')S.hrs=j.hrs;if(['b','m'].includes(j.wxl))S.wxl=j.wxl}}catch(e){bad=1}
+try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;S.day=j.day===1?1:0;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view;if(['t','c'].includes(j.fg))S.fg=j.fg;if(typeof j.cmp==='boolean')S.cmp=j.cmp;if(typeof j.hrs==='boolean')S.hrs=j.hrs;if(['b','m'].includes(j.wxl))S.wxl=j.wxl}}catch(e){bad=1}
 function mig(p){if(!p)return;p.ov=p.ov||{};p.cu=p.cu||{};for(const k of Object.keys(p.cu)){if(/^\d-\d$/.test(k))continue;const u=p.cu[k];delete p.cu[k];if(u&&typeof u.lat==='number'&&typeof u.lon==='number'){const nk=quad(p.lat,p.lon,u.lat,u.lon)+'-'+band(hav(p.lat,p.lon,u.lat,u.lon));if(!p.cu[nk])p.cu[nk]=u}}}
 try{const j2=JSON.parse(raw||'null');if(j2){if(vp(j2.here))S.here=j2.here;if(Array.isArray(j2.sites))S.sites=j2.sites.filter(u=>u&&typeof u.n==='string'&&typeof u.lat==='number'&&typeof u.lon==='number').slice(0,60);S.sitesOn=!!j2.sitesOn;if(j2.lsOn&&typeof j2.lsOn==='object')S.lsOn=j2.lsOn;if(Array.isArray(j2.priv))S.priv=j2.priv.filter(l=>l&&l.id&&Array.isArray(l.places))}}catch(e){}
 if(!S.here&&S.last&&S.last.gps){S.here=S.last;S.here.id='here';S.here.here=1;S.here.nick='Current location';if(!S.curId)S.curId='here';S.last=null}
@@ -309,15 +314,67 @@ function cornerHTML(v,bt){const m=v?metr(v):NIL,wu='<i class="u">'+uS()+'</i>';
 function centreHTML(v){const m=v?metr(v):NIL;
  return'<div class="c1"><div class="rc"><div class="ln">'+NB('nr',m.t)+'<i class="u bl">°'+S.unit+'</i></div><div class="ln">'+NB('no',m.f)+'</div></div>'+
  '<div class="ov"><div class="ln">'+NB('nb',m.rp)+'<i class="u">%</i></div><div class="ln">'+NB('nb',m.mm)+'<i class="u">mm/hr</i></div></div></div>'+
- '<div class="wb">'+NB('nk',m.wd)+NB('nk gu',m.gu)+'<i class="u">'+uS()+'</i></div>'+
+ '<div class="wb">'+NB('nk',m.wd)+NB('nk gu',m.gu)+'<i class="u">'+uS()+'</i>'+(v&&v[4]!=null?'<span class="wdir"><span style="display:inline-block;transform:rotate('+((v[4]+180)%360)+'deg)">↑</span>'+['N','NE','E','SE','S','SW','W','NW'][Math.round(v[4]/45)%8]+'</span>':'')+'</div>'+
  '<div class="sb">'+esc(v?v[8]||'':'No weather yet')+'</div>'}
 function drawWx(){const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  if(cur&&cur.wx&&cur.wx.ts){const d=new Date(cur.wx.ts);$('ts').textContent=d.getDate()+' '+mon[d.getMonth()]+' '+String(d.getFullYear()).slice(2)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}else $('ts').textContent='—';
  const w=cur&&cur.wx,ok=w&&w.v&&w.n&&w.v[0]&&w.v[0].length>=9,old=ok&&Date.now()-w.ts>900000,i=B.indexOf(S.view);$('rw').classList.add('mir');
- for(let q=0;q<4;q++){const e=$('w'+q);e.innerHTML=cornerHTML(ok?(S.hrs?w.v:w.n)[1+i*4+q]:null,q===1||q===2);e.classList.toggle('stale',!!old)}
+ for(let q=0;q<4;q++){const e=$('w'+q);e.innerHTML=cornerHTML(ok?w.n[1+i*4+q]:null,q===1||q===2);e.classList.toggle('stale',!!old)}
  $('wci').innerHTML=centreHTML(ok?w.v[0]:null);$('wc').classList.toggle('stale',!!old);
- const h=$('hrs');h.style.display=i?'block':'none';h.textContent=S.hrs?'+'+i+'h':'Now';h.style.background=BL}
+ const h=$('hrs');h.style.display='none';h.textContent=S.hrs?'+'+i+'h':'Now';h.style.background=BL}
 $('rw').addEventListener('click',e=>{if(e.target.closest('#hrs')){S.hrs=!S.hrs;persist();draw();say(S.hrs?'Corners show the forecast hours ahead.':'Corners show weather Now.')}});
+/* graphs */
+const $n=(t,c)=>Object.assign(document.createElement(t),c);
+const dr=$n('div',{id:'dr',innerHTML:'<button data-d="0">Today<small>Now–0000</small></button><button data-d="1">Tomorrow<small>24h</small></button><span>Select corner</span>'}),gx=$n('div',{id:'gx',hidden:true});
+$('vr').after(dr);document.body.append(gx);
+let gq=0,gd=null,gk='',gT=[],gw={};
+const day=()=>{dr.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===(S.day||0)))};day();
+const pick_day=e=>{const b=e.target.closest('[data-d]');if(!b)return;S.day=+b.dataset.d;persist();day();if(!gx.hidden)gDraw()};
+dr.onclick=pick_day;
+[0,1,2,3].forEach(q=>$('w'+q).onclick=()=>{gq=q;gx.hidden=false;gLoad()});
+gx.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){gq=+b.dataset.q;gLoad()}else if(b.dataset.x)gx.hidden=true;else pick_day(e)};
+async function gLoad(){if(!cur)return;const p=dest(cur.lat,cur.lon,45+gq*90,S.view),k=p.map(n=>n.toFixed(3))+'|'+Math.floor(Date.now()/36e5);
+ if(k===gk&&gd)return gDraw();gk=k;gd=null;gDraw('Loading…');let d=null;
+ try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m&daily=sunrise,sunset&past_days=1&forecast_days=3&timeformat=unixtime&timezone=auto&wind_speed_unit=kmh');if(!r.ok)throw 0;const j=await r.json(),H=j.hourly;
+  d={src:'Open-Meteo',tz:j.timezone,sun:j.daily,h:H.time.map((t,i)=>[t*1000,H.temperature_2m[i],H.apparent_temperature[i],H.precipitation[i],H.precipitation_probability[i],H.wind_speed_10m[i],H.wind_gusts_10m[i],H.wind_direction_10m[i]])}}
+ catch(e){try{const r=await fetch('https://api.met.no/weatherapi/locationforecast/2.0/compact?lat='+p[0].toFixed(4)+'&lon='+p[1].toFixed(4));if(!r.ok)throw 0;const s=(await r.json()).properties.timeseries,M={};for(const x of s)M[Date.parse(x.time)]=x.data;
+   d={src:'Backup: MET Norway',h:Object.keys(M).map(Number).map(t=>{const I=M[t].instant.details,n=M[t-36e5]&&M[t-36e5].next_1_hours;return[t,I.air_temperature,null,n?n.details.precipitation_amount:null,null,I.wind_speed==null?null:I.wind_speed*3.6,null,I.wind_from_direction]})}}catch(e2){}}
+ if(k!==gk)return;gd=d;if(!d)gk='';if(!gx.hidden)gDraw(d?'':'No data. Weather servers did not answer.')}
+function gDraw(msg){gx.style.top=Math.max(0,$('rw').getBoundingClientRect().top)+'px';
+ const nav='<div class="gn">'+[[3,'NW'],[0,'NE'],[2,'SW'],[1,'SE']].map(a=>'<button data-q="'+a[0]+'" class="'+(a[0]===gq?'on':'')+'">'+a[1]+'</button>').join('')+'<button data-d="0" class="'+(S.day?'':'on')+'">Today</button><button data-d="1" class="'+(S.day?'on':'')+'">Tmrw</button><button data-x="1" aria-label="Close">✕</button></div>';
+ if(msg||!gd){gx.innerHTML=nav+'<p>'+(msg||'Loading…')+'</p>';return}
+ const F=o=>new Intl.DateTimeFormat('en-GB',{timeZone:gd.tz,...o}),hm=F({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),dk=F({weekday:'short',day:'numeric'}),now=Date.now();
+ const H0=Math.floor(now/36e5)*36e5,D0=dk.format(now),D=S.day?dk.format(now+864e5):D0;
+ let a=H0-72e5,b;if(S.day){a=H0;while(dk.format(a)!==D)a+=36e5}b=a;while(dk.format(b)===D||b<H0&&!S.day)b+=36e5;
+ const M=new Map(gd.h.map(r=>[r[0],r])),R=[];for(let t=a;t<=b;t+=36e5)R.push(M.get(t)||[t]);gT=R;
+ const W=gx.clientWidth-8,L=30,Rt=30,X=t=>L+(t-a)/(b-a||1)*(W-L-Rt),H=Math.max(300,gx.clientHeight-190),sp=cS;
+ const V=(i,f)=>R.map(r=>r[i]==null?null:f(r[i])),T=V(1,cT),Fl=V(2,cT),mm=V(3,x=>x),ch=V(4,x=>x),ws=V(5,sp),gu=V(6,sp);
+ const cr=M.get(H0)||[],fv=(v,f,u)=>v==null?'No data':f(v)+u,rd=x=>Math.round(x);
+ const tx=(x,y,s,c,an)=>'<text x="'+x+'" y="'+y+'" fill="'+(c||'#ccc')+'" text-anchor="'+(an||'start')+'">'+s+'</text>';
+ const chart=(h,lo,hi,sets,o)=>{const Y=v=>h-4-(v-lo)/(hi-lo||1)*(h-18);let s='';
+  if(gd.sun){const S_=gd.sun;for(let i=-1;i<S_.sunset.length;i++){const x=Math.max(a,i<0?a:S_.sunset[i]*1000),y=Math.min(b,i+1<S_.sunrise.length?S_.sunrise[i+1]*1000:b);if(y>x)s+='<rect x="'+X(x)+'" y="12" width="'+(X(y)-X(x))+'" height="'+(h-16)+'" fill="#26304a"/>'}}
+  for(const v of[lo,hi])s+='<path d="M'+L+' '+Y(v)+'H'+(W-Rt)+'" stroke="#666"/>'+tx(L-3,Y(v)+4,rd(v*10)/10,0,'end');
+  if(o.bar)mm.forEach((v,i)=>{if(v!=null)s+='<rect x="'+Math.max(L,X(R[i][0])-4)+'" y="'+Y(v)+'" width="8" height="'+(h-4-Y(v))+'" fill="#4aa3ff"/>'});
+  for(const[v,c,da,y]of sets){const f=y||Y;let d='',p=0;v.forEach((n,i)=>{if(n==null){p=0;return}d+=(p?'L':'M')+X(R[i][0])+' '+f(n);p=1;if(v[i-1]==null&&v[i+1]==null)d+='h2'});s+='<path d="'+d+'" fill="none" stroke="'+c+'" stroke-width="2" stroke-dasharray="'+da+'"/>'}
+  const all=[...sets.map(x=>x[0]),...(o.bar?[mm]:[])];let g=-1;for(let i=0;i<=R.length;i++){const e=i<R.length&&all.every(v=>v[i]==null);if(e&&g<0)g=i;if(!e&&g>=0){s+=tx((X(R[g][0])+X(R[i-1][0]))/2,h/2,'No data','#ffd54a','middle');g=-1}}
+  if(o.pc)for(const v of[0,100])s+=tx(W-Rt+3,o.pc(v,h)+4,v+'%');
+  if(o.ar)R.forEach((r,i)=>{if(i%3===0&&r[7]!=null)s+='<text x="'+X(r[0])+'" y="22" fill="#fff" font-size="14" text-anchor="middle" transform="rotate('+(r[7]+180)+' '+X(r[0])+' 17)">↑</text>'});
+  if(now>=a&&now<=b){s+='<path d="M'+X(now)+' 12V'+h+'" stroke="#ff0" stroke-width="1.5"/>'+tx(X(now),10,'Now','#ff0','middle');if(o.pf){if(X(now)-L>30)s+=tx(L,10,'Past');if(W-Rt-X(now)>60)s+=tx(W-Rt,10,'Forecast',0,'end')}}else if(o.pf)s+=tx(L,10,'Forecast');
+  return s};
+ const rng=(...v)=>v.flat().filter(x=>x!=null),sv=(h,s,x)=>'<svg width="'+W+'" height="'+(h+(x?26:0))+'">'+s+(x||'')+'</svg>';
+ const tv=rng(T,Fl),h1=H*.4,h2=H*.3,pc=(v,h)=>h-4-v/100*(h-18);
+ let ax='';R.forEach((r,i)=>{const t=hm.format(r[0]);if(i%4===0)ax+=tx(X(r[0]),h2+11,t,0,'middle');if(!i||t.startsWith('00'))ax+=tx(X(r[0]),h2+23,dk.format(r[0]),'#fff',i?'middle':'start')});
+ const c=(s,t)=>'<i style="color:'+s+'">'+t+'</i>',nd=v=>rng(v).length?'':' (No data)';
+ gx.innerHTML=nav+'<div id="gr">'+gd.src+' · '+S.view+' mi point'+(gd.sun?'':' · no sunrise data')+' · tap a chart for values</div>'
+ +'<b>Temperature °'+S.unit+'</b> '+c('#ff6b6b','— actual')+c('#ffb300','-- feels'+nd(Fl))+'<div>Now hour: '+fv(cr[1],x=>rd(cT(x)),'°')+', feels '+fv(cr[2],x=>rd(cT(x)),'°')+'</div>'
+ +sv(h1,chart(h1,tv.length?Math.floor(Math.min(...tv))-1:0,tv.length?Math.ceil(Math.max(...tv))+1:1,[[T,'#ff6b6b',''],[Fl,'#ffb300','6 4']],{pf:1}))
+ +'<b>Rain</b> '+c('#4aa3ff','▮ mm in past hour')+c('#fff','— chance %'+nd(ch))+'<div>Now hour: '+fv(cr[3],x=>x,' mm')+', '+fv(cr[4],x=>x,'%')+'</div>'
+ +sv(h2,chart(h2,0,Math.max(1,...rng(mm)),[[ch,'#fff','',v=>pc(v,h2)]],{bar:1,pc}))
+ +'<b>Wind '+uS()+'</b> '+c('#fff','— sustained')+c('#43e06b','·· gusts'+nd(gu))+'<div>Now hour: '+fv(cr[5],x=>rd(sp(x)),'')+', gusts '+fv(cr[6],x=>rd(sp(x)),'')+'</div>'
+ +sv(h2,chart(h2,0,Math.max(1,...rng(ws,gu)),[[ws,'#fff',''],[gu,'#43e06b','2 3']],{ar:1}),ax);
+ gx.querySelectorAll('svg').forEach(s=>s.onpointermove=s.onpointerdown=e=>{const t=a+(e.clientX-s.getBoundingClientRect().left-L)/(W-L-Rt)*(b-a),r=R[Math.max(0,Math.min(R.length-1,Math.round((t-a)/36e5)))],f=(v,g)=>v==null?'–':g(v);
+  $('gr').textContent=hm.format(r[0])+': '+f(r[1],x=>rd(cT(x)))+'°/'+f(r[2],x=>rd(cT(x)))+'° · '+f(r[3],x=>x)+'mm '+f(r[4],x=>x)+'% · '+f(r[5],x=>rd(sp(x)))+'/'+f(r[6],x=>rd(sp(x)))+' '+uS()})}
+setInterval(()=>{if(!gx.hidden&&!document.hidden){if(gk.split('|')[1]!=Math.floor(Date.now()/36e5))gLoad();else gDraw()}},60000);
 /* radar */
 const C=180,R=170,RG='#3a3d45',P=(a,r)=>[C+r*Math.sin(a*D),C-r*Math.cos(a*D)];
 function arc(a1,a2,r){const p=P(a1,r),q=P(a2,r);return'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'A'+r+' '+r+' 0 0 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
@@ -344,7 +401,7 @@ function draw(){
  drawWx();const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  
  $('loc').textContent=cur?(cur.nick||cur.name||'My location'):'Set location';
- const vi=B.indexOf(S.view);$('vr').innerHTML=B.map((v,i)=>'<div class="vb"><button data-v="'+v+'" class="'+(v==S.view?'on':'')+'">'+v+'</button><small>'+(S.hrs?['Now','+1h','+2h','+3h'][i]:'Now')+'</small></div>').join('');
+ const vi=B.indexOf(S.view);$('vr').innerHTML=B.map((v,i)=>'<div class="vb"><button data-v="'+v+'" class="'+(v==S.view?'on':'')+'">'+(S.spd==='mph'?v:[16,40,80,160][i])+'</button></div>').join('')+'<em>'+(S.spd==='mph'?'Miles':'km')+'</em>';
  if(!cur||!cur.t){$('sv').innerHTML='<text x="180" y="185" text-anchor="middle" fill="#8a8f98" font-size="14">'+(loading?'Working… see status below':cur?'No towns yet. Tap ⟳':'Set a location')+'</text>';return}
  let s='<circle cx="180" cy="180" r="'+R+'" fill="#000"/>';
  for(let i=0;i<vi;i++)s+='<circle cx="'+C+'" cy="'+C+'" r="'+(B[i]/S.view*R)+'" fill="none" stroke="'+RG+'" stroke-dasharray="3 4"/>';
@@ -462,7 +519,7 @@ $('cnu').addEventListener('pointerdown',e=>{const b=e.target.closest('[data-n]')
 /* settings */
 function setS(){renderLists();document.querySelectorAll('#uC button,#uS button').forEach(b=>{const p=b.parentNode.id,v=b.dataset.v;b.classList.toggle('on',p==='uC'?v===S.unit:v===S.spd)});$('th').textContent='';renderSites()}
 $('uC').onclick=e=>{const b=e.target.closest('button');if(b){S.unit=b.dataset.v;persist();setS();drawWx()}};
-$('uS').onclick=e=>{const b=e.target.closest('button');if(b){S.spd=b.dataset.v;persist();setS();drawWx()}};
+$('uS').onclick=e=>{const b=e.target.closest('button');if(b){S.spd=b.dataset.v;draw();persist();setS();drawWx()}};
 
 function renderSites(){$('sl').innerHTML=S.sites.map((u,i)=>'<li><span class="pn">'+esc(u.n)+'</span><button data-sd="'+i+'">Remove</button></li>').join('')||'<li class="hint">No sites saved yet.</li>';$('bT').classList.toggle('on',!!S.sitesOn)}
 let sqT=null;
