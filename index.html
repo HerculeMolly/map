@@ -69,7 +69,7 @@ h1{font-size:20px;letter-spacing:-.4px}h1 span{color:var(--ac)}
 #bn{display:none;align-items:center;gap:6px;margin-top:4px;font-style:italic}#bn.show{display:flex}
 #bn img{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
 footer{margin-top:auto;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px}
-.cof{background:#ffe45c;color:#333;font-size:11px;font-weight:600;border-radius:8px;padding:8px 9px;text-decoration:none;white-space:nowrap}
+.cof{display:inline-flex;align-items:center;gap:3px;background:#ffdd00;color:#111;padding:3px 8px;border-radius:14px;text-decoration:none;font-weight:600;font-size:10px;opacity:.85;white-space:nowrap}
 .ver{color:var(--mu);font-size:10px}
 .br{display:flex;align-items:center;gap:6px;text-align:right;font-size:11px;line-height:1.25;color:var(--mu);white-space:nowrap}.br a{color:var(--bl)}
 .br .lg{width:34px;height:34px;border-radius:50%;flex:none}
@@ -90,7 +90,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 .wx{cursor:pointer;pointer-events:auto}.wdir{margin-left:4px;font-weight:700}
 #dr{display:flex;gap:6px;margin-top:6px;align-items:center}#dr button{flex:1}#dr small{display:block;font-size:10px}#dr span{flex:1;text-align:center;color:var(--mu);white-space:nowrap}
 #gx{position:fixed;left:0;right:0;bottom:0;z-index:20;background:#000;color:#fff;font-size:11px;padding:4px;overflow-y:auto}#gx[hidden]{display:none}#gx i{font-style:normal;margin-left:8px}#gx svg{display:block;font-size:10px;touch-action:pan-y}
-.gn{display:flex;gap:4px;margin-bottom:3px}.gn button{flex:1;padding:6px 0;font-size:12px}.gn .cb{flex:0 0 58px;font-weight:700}#gr{flex:1;align-self:center;text-align:center;line-height:1.25;min-height:28px;display:flex;align-items:center;justify-content:center}.gn+.gc{margin-top:0}#gx>.gc~.gn{margin:4px 0 0}#gx{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
+.gn{display:flex;gap:4px;margin-bottom:3px}.gn button{flex:1;padding:6px 0;font-size:12px}.gn .cb{flex:0 0 58px;font-weight:700;border:2px solid var(--ac)}#gr{flex:1;align-self:center;text-align:center;line-height:1.25;min-height:28px;display:flex;align-items:center;justify-content:center}.gn+.gc{margin-top:0}#gx>.gc~.gn{margin:4px 0 0}#gx{padding-bottom:calc(4px + env(safe-area-inset-bottom,0px))}
 .gc{position:relative;background:#1a1a1e;border:1px solid #333;border-radius:10px;margin-top:4px;overflow:hidden;width:max-content}
 .tl{height:20px;position:relative;color:#999}.tl span{position:absolute;top:3px;padding:0 3px}
 .iu{position:absolute;top:20px;left:4px;display:flex;gap:4px;align-items:center;height:20px;font-weight:600;font-size:12px;color:#c8c8d0}.iu svg{width:16px;height:16px}
@@ -114,7 +114,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u16</span>
+ <span class="ver">u17</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -348,7 +348,7 @@ async function gLoad(){if(!cur)return;const p=dest(cur.lat,cur.lon,45+gq*90,S.vi
 const ICO={"temp": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linejoin=\"round\" d=\"M7.1 1.6h1.8c.45 0 .8.35.8.8v6.9a2.3 2.3 0 1 1-3.4 0V2.4c0-.45.35-.8.8-.8z\"/><path fill=\"#e74c3c\" d=\"M7.45 8.3h1.1v3a1.05 1.05 0 1 1-1.1 0v-3z\"/><circle cx=\"8\" cy=\"12.05\" r=\"1.35\" fill=\"#e74c3c\"/></svg>", "rain": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2.8 8.1c0-2.9 2.3-5.2 5.2-5.2s5.2 2.3 5.2 5.2\"/><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" stroke-linejoin=\"round\" d=\"M2.8 8.1h10.4\"/><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" d=\"M8 8.1v5.4\"/><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" d=\"M8 13.5c-.9 0-1.4-.5-1.4-1.2\"/></svg>", "wind": "<svg viewBox=\"0 0 16 16\" aria-hidden=\"true\"><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" d=\"M1.6 5.1h7.4c1.35 0 2.4.85 2.4 2 0 1.1-.95 1.95-2.15 1.95\"/><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" d=\"M1.6 8.05h5.6c1 0 1.75.7 1.75 1.55S8.2 11.15 7.2 11.15\"/><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" d=\"M1.6 11h3.8\"/><path fill=\"none\" stroke=\"#c8c8d0\" stroke-width=\"1.05\" stroke-linecap=\"round\" d=\"M11.4 4.4c.55-.55 1.35-.85 2.15-.7.7.15 1.2.7 1.2 1.4 0 .75-.55 1.35-1.3 1.45\"/></svg>"};
 function gDraw(msg){gx.style.top=Math.max(0,$('rw').getBoundingClientRect().top)+'px';
  const cb=(q,t)=>'<button class="cb'+(q===gq?' on':'')+'" data-q="'+q+'">'+t+'</button>';
- const nav='<div class="gn">'+cb(3,'↖ NW')+'<button data-d="0" class="'+(S.day?'':'on')+'">Today</button><button data-d="1" class="'+(S.day?'on':'')+'">Tomorrow</button><button data-x="1" aria-label="Close">✕</button>'+cb(0,'NE ↗')+'</div>';
+ const nav='<div class="gn">'+cb(3,'↖ NW')+'<button data-d="0" class="'+(S.day?'':'on')+'">Today</button><button data-d="1" class="'+(S.day?'on':'')+'">Tomorrow</button><button data-x="1">Close</button>'+cb(0,'NE ↗')+'</div>';
  const foot=t=>'<div class="gn">'+cb(2,'↙ SW')+'<div id="gr">'+t+'</div>'+cb(1,'SE ↘')+'</div>';
  if(msg||!gd){gx.innerHTML=nav+'<p>'+(msg||'Loading…')+'</p>'+foot('');return}
  const F=o=>new Intl.DateTimeFormat('en-GB',{timeZone:gd.tz,...o}),hm=F({hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),dk=F({weekday:'short',day:'numeric'}),now=Date.now(),H0=Math.floor(now/36e5)*36e5,D=dk.format(now+(S.day?864e5:0));
