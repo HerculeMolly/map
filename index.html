@@ -96,13 +96,85 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 .iu{position:absolute;top:20px;left:4px;display:flex;gap:4px;align-items:center;height:20px;font-weight:600;font-size:12px;color:#c8c8d0}.iu svg{width:16px;height:16px}
 .pl{position:absolute;font-size:11px;font-weight:700;padding:0 5px;border:1.5px solid;border-radius:5px;line-height:1.25;white-space:nowrap;background:rgba(20,20,24,.75);pointer-events:none}.pl.sec{font-weight:500;font-size:10px;border-width:1px}
 .ar{position:absolute;top:22px;color:#aaa;font-size:13px;line-height:14px}
+.guide-glist { margin: 6px 0 0; display: flex; flex-direction: column; gap: 6px; }
+.guide-grow {
+  display: flex; flex-wrap: wrap; align-items: center; gap: 5px 6px;
+  padding: 6px 8px; border-radius: 8px; background: #16161a;
+  border: 1px solid #2a2a30; font-size: 12px; line-height: 1.35; color: #c8c8d0;
+}
+.guide-grow .gi { font-size: 14px; flex-shrink: 0; }
+.guide-grow .gn { font-weight: 700; color: var(--text); margin-right: 2px; }
+.guide-gpill {
+  display: inline-block; padding: 1px 6px; border-radius: 5px;
+  font-size: 10px; font-weight: 700; border: 1.5px solid; line-height: 1.3;
+  background: rgba(20,20,24,0.75);
+}
+.guide-gpill.red { color: #e74c3c; border-color: #e74c3c; }
+.guide-gpill.orange { color: #e67e22; border-color: #e67e22; }
+.guide-gpill.blue { color: #3498db; border-color: #3498db; }
+.guide-gpill.teal { color: #1abc9c; border-color: #1abc9c; }
+.guide-gpill.grey { color: #c8c8d0; border-color: #888; }
+.guide-gpill.purple { color: #9b59b6; border-color: #9b59b6; }
+.guide-gpill.green { color: #2ecc71; border-color: #2ecc71; }
+.guide-shade {
+  display: inline-block; padding: 2px 7px; border-radius: 4px; font-size: 10px; font-weight: 600;
+  background: rgba(52,152,219,0.18); color: #8ec4e8;
+  border: 0.5px solid rgba(52,152,219,0.22);
+  box-shadow: inset 0 0 0 0.5px rgba(52,152,219,0.12);
+}
+.guide-shade.amber {
+  background: rgba(243,156,18,0.20); color: #e0b86a;
+  border-color: rgba(243,156,18,0.22);
+  box-shadow: inset 0 0 0 0.5px rgba(243,156,18,0.12);
+}
+.guide-shade.softred {
+  background: rgba(231,76,60,0.18); color: #e8a0a0;
+  border-color: rgba(231,76,60,0.22);
+  box-shadow: inset 0 0 0 0.5px rgba(231,76,60,0.12);
+}
+
+/* Guide cards — app-like sections */
+.guide-body { font-size: 13px; line-height: 1.4; color: #ccc; }
+.guide-card {
+  background: #1a1a1e; border: 1px solid var(--border); border-radius: 12px;
+  padding: 10px 12px; margin: 0 0 8px;
+}
+.guide-card h4 {
+  margin: 0 0 6px; font-size: 13px; font-weight: 700; color: var(--text);
+  display: flex; align-items: center; gap: 6px;
+}
+.guide-card p { margin: 0 0 4px; color: #c8c8d0; }
+.guide-card p:last-child { margin-bottom: 0; }
+.guide-row {
+  display: flex; flex-wrap: wrap; gap: 6px; margin: 4px 0;
+}
+.guide-chip {
+  display: inline-flex; align-items: center; gap: 4px;
+  padding: 4px 8px; border-radius: 8px; font-size: 12px; font-weight: 600;
+  background: #222228; border: 1px solid var(--border); color: var(--text);
+}
+.guide-chip .k { color: var(--muted); font-weight: 500; }
+.guide-line {
+  display: flex; align-items: center; gap: 8px; margin: 3px 0; font-size: 12px;
+}
+.guide-swatch {
+  width: 22px; height: 3px; border-radius: 2px; flex-shrink: 0;
+}
+.guide-swatch.solid { background: #5dade2; }
+.guide-swatch.dotted {
+  background: repeating-linear-gradient(90deg, #5dade2 0 4px, transparent 4px 7px);
+  height: 3px;
+}
+.guide-swatch.amber { background: #e8b84a; height: 10px; width: 14px; border-radius: 3px; opacity: 0.85; }
+.guide-card{border-color:var(--bd)}.guide-card h4,.guide-grow .gn{color:var(--fg)}.guide-chip{border-color:var(--bd);color:var(--fg)}.guide-chip .k,.guide-muted{color:var(--mu)}.gdb{font-size:13px;line-height:1.4}
+#dr{border:2px solid var(--ac);border-radius:10px;padding:5px}#vr em{background:rgba(225,225,232,.85);color:#222;border-radius:4px;padding:0 3px}
 </style></head><body>
 <header>
  <div><h1>My<span>Radar</span></h1><div class="ts"><span id="ts">—</span><button id="rf" title="Refresh">⟳</button></div></div>
  <button id="loc">Set location</button>
  <a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_radar.png" alt="" onerror="this.style.visibility='hidden'"></a>
 </header>
-<div class="tools"><button id="bL">📍 Location</button><button id="bS">⚙️ Settings</button><button id="bG">📖 Guide</button><button id="bT" class="ico" title="Sites">⭐</button></div>
+<div class="tools"><button id="bL">📍 Location</button><button id="bS">⚙️ Settings</button><button id="bG" aria-label="Guide">📖 <span style="font-weight:700;opacity:.55">?</span></button><button id="bT" class="ico" title="Sites">⭐</button></div>
 <div class="rw" id="rw"><svg id="sv" viewBox="0 0 360 360"></svg>
  <div class="wx R" id="w0" style="top:2px;right:3px"></div>
  <div class="wx R Bt" id="w1" style="bottom:2px;right:3px"></div>
@@ -114,7 +186,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u17</span>
+ <span class="ver">u19</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -137,18 +209,22 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
  <div class="hint">Copy includes your saved places, nicknames, swapped towns, custom +, sites and settings. Paste replaces what is on this device.</div>
  <textarea id="tx" rows="3" placeholder="Copy, or paste a MyRadar snapshot here"></textarea>
  <div class="row"><button id="tc">Copy</button><button id="tp">Paste</button></div><div class="hint" id="th"></div></div>
-<div class="ex" id="xG"><h3>📖 Guide</h3>
- <p style="margin-bottom:8px">North is up. You are the centre. Each quarter (NE, SE, SW, NW) shows one town per distance band.</p>
- <p style="margin-bottom:8px">Towns are blue dots and custom places blue +. Distance shows by position from the centre. Dim dots are closer bands. Your sites are amber stars. Each list has its own colour and shape. Beyond 10 mi only the nearest 12 sites are named.</p><p class="hint" id="cred"></p>
- <p style="margin-bottom:8px">Tap any dot to swap its town for another in the same area. Tap an empty area, or a +, to add one custom + with your own nickname to that area. It never changes the real towns. Hold an arrow to keep moving it.</p>
- <p style="margin-bottom:8px">Long-press the place name for saved places. Save keeps the place and its towns on this device.</p>
- <p style="margin-bottom:8px">Long-press any dot or + to switch which group is bright: towns, or your custom +. Messages appear over the radar. The chat between the two logos is just company while you wait.</p>
- <p style="margin-bottom:8px">Warnings stay on screen until you tap them.</p>
- <p style="margin-bottom:8px">Weather: the centre is your place now. Each corner is the radar's edge on that diagonal. Tap a corner for graphs: Today or Tomorrow. RAIN: chance of rain (%) over the heaviest hour of rain in the next three (mm/hr). Red: temperature. Orange: how much warmer (▲) or cooler (▼) it feels, or a dash if there is no difference. WIND: gust (hollow) over wind speed.</p>
- <p style="margin-bottom:8px">Current location: the first place in your list. It always follows where you are and cannot be edited.</p>
- <p style="margin-bottom:8px">⭐ Sites: save places in Settings. The ⭐ button then shows only their names and hides every other name.</p>
- <p style="margin-bottom:8px">Save to your Home Screen. iPhone (Safari): tap Share, then Add to Home Screen. Android (Chrome): tap ⋮, then Add to Home screen. Your places, custom + and settings are stored in this browser on this device. If the Home Screen copy opens empty, go to Settings, press Copy in the browser version, and Paste in the Home Screen one. If an old icon shows, remove it and add it again.</p>
- <p class="hint">Weather: Open-Meteo, backup MET Norway (no rain chance or gusts). Peak rain is the heaviest hour in the next three. Refreshed on opening after 15 minutes, or with ⟳. Towns: built-in GeoNames list (CC BY 4.0) where it covers you, otherwise OpenStreetMap.</p></div>
+<div class="ex" id="xG"><h3>Guide</h3><div class="gdb">
+<div class="guide-card"><h4>📡 Radar</h4><p>North is up. You are the centre. Each quarter shows one town per distance band.</p><div class="guide-row"><span class="guide-chip">📍 <span class="k">places</span></span><span class="guide-chip">⚙️ <span class="k">settings</span></span><span class="guide-chip">⭐ <span class="k">sites</span></span><span class="guide-chip">⟳ <span class="k">refresh</span></span></div><p class="guide-muted">10 / 25 / 50 / 100 = radar distance in miles. With km/h set: 16 / 40 / 80 / 160 km.</p></div>
+<div class="guide-card"><h4>Towns &amp; custom +</h4><p>Blue dot = town. Blue + = your custom place. Dim dots are closer bands.</p><p>Tap a dot to swap its town. Tap an empty area or a + to add or edit a custom place. Hold an arrow to keep moving it.</p><p>Long-press a dot or + to switch which is bright.</p></div>
+<div class="guide-card"><h4>Weather</h4><p>Centre = your place now. Corners = the radar edge on that diagonal, now.</p><div class="guide-glist">
+<div class="guide-grow"><span class="gn">Temp</span><span class="guide-gpill red">actual</span><span class="guide-gpill orange">▲▼ feels</span></div>
+<div class="guide-grow"><span class="gn">Rain</span><span class="guide-gpill blue">chance %</span><span class="guide-gpill blue">mm/hr</span><span class="guide-muted">heaviest hour of next 3</span></div>
+<div class="guide-grow"><span class="gn">Wind</span><span class="guide-gpill grey">speed</span><span class="guide-gpill grey">gust (hollow)</span><span class="guide-muted">centre arrow = way it blows · letters = where from</span></div></div></div>
+<div class="guide-card"><h4>Graphs</h4><p>Choose <b>Today</b> or <b>Tomorrow</b>, then tap a corner. Today is the default.</p><p>Swap with ↖ ↗ ↙ ↘. Tap a graph for that hour. <b>Close</b> returns to the radar.</p><div class="guide-line"><span class="guide-swatch amber"></span> Yellow band = daylight</div><p class="guide-muted">0000 to 0000. Yellow line = now. Past is dimmed.</p><div class="guide-glist">
+<div class="guide-grow"><span class="gi">🌡️</span><span class="gn">Temp</span><span class="guide-gpill red">High/Low</span><span class="guide-gpill orange">Feels Like, biggest difference</span></div>
+<div class="guide-grow"><span class="gi">☔</span><span class="gn">Rain</span><span class="guide-gpill blue">chance %</span><span class="guide-gpill teal">humidity</span><span class="guide-gpill blue">peak mm/h</span><span class="guide-gpill blue">mm/24h</span></div>
+<div class="guide-grow"><span class="gi">💨</span><span class="gn">Wind</span><span class="guide-gpill grey">high/low</span><span class="guide-gpill grey">gust high</span><span class="guide-muted">arrows = way it blows</span></div></div>
+<p class="guide-muted">Forecast model data, including past hours. Wind ≈ 0.85 × 10 m.</p></div>
+<div class="guide-card"><h4>📍 Places</h4><p>Current location follows you and cannot be edited.</p><p>Long-press the place name for saved places.</p></div>
+<div class="guide-card"><h4>⭐ Sites &amp; lists</h4><p>⭐ shows your sites and lists instead of town names. Long-press ⭐ for Settings.</p><p>Amber star = your site. Each list has its own colour and shape. Beyond 10 mi only the nearest 12 are named.</p><p class="guide-muted">Add a list in Settings from a CSV file: name, lat, lon.</p><p class="guide-muted" id="cred"></p></div>
+<div class="guide-card"><h4>📱 Home Screen</h4><p>iPhone: Share, then Add to Home Screen. Android: ⋮, then Add to Home screen.</p><p class="guide-muted">Data stays in this browser. To move it, use Copy and Paste in Settings.</p></div>
+<div class="guide-card"><h4>Data</h4><p class="guide-muted">Weather: Open-Meteo. Backup: MET Norway (no past hours, rain chance, gusts or sunrise; no feels-like on graphs). Towns: GeoNames (CC BY 4.0) or OpenStreetMap. Warnings stay until tapped.</p></div></div></div>
 <div class="ex" id="xT" style="max-height:52dvh"><div class="row" style="align-items:center"><h3 id="tt" style="margin:0"></h3><button class="pri" id="dn" style="flex:none;min-width:80px">Done</button></div>
  <div class="row"><button id="tbT">Town</button><button id="tbC">Custom +</button></div>
  <div id="tsec"><div class="hint" id="tc2"></div><ul id="ta" style="max-height:24dvh;overflow:auto"></ul><button id="rst" style="width:100%;margin-top:6px">Reset to biggest town</button></div>
@@ -167,7 +243,7 @@ const ago=ts=>{if(!ts)return'unknown';const m=Math.round((Date.now()-ts)/60000);
 let S={ver:3,places:[],curId:null,last:null,unit:'C',spd:'mph',view:50,fg:'t',cmp:true,wxl:'m',hrs:true,sites:[],sitesOn:false,lsOn:{},priv:[],here:null},cur=null,mode='list',draft=null,ed=null,step=1,loading=false,job=0,nos=false,bad=0,raw=null;
 const vp=p=>p&&typeof p==='object'&&typeof p.lat==='number'&&typeof p.lon==='number'&&Math.abs(p.lat)<=90&&Math.abs(p.lon)<=180&&(!p.t||Array.isArray(p.t));
 try{raw=localStorage.getItem('myradar')}catch(e){nos=true}
-try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;S.day=j.day===1?1:0;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view;if(['t','c'].includes(j.fg))S.fg=j.fg;if(typeof j.cmp==='boolean')S.cmp=j.cmp;if(typeof j.hrs==='boolean')S.hrs=j.hrs;if(['b','m'].includes(j.wxl))S.wxl=j.wxl}}catch(e){bad=1}
+try{const j=JSON.parse(raw||'null');if(j&&typeof j==='object'){S.places=(Array.isArray(j.places)?j.places:[]).filter(p=>{const ok=vp(p)&&p.id;if(!ok)bad++;return ok}).slice(0,6);S.curId=j.curId||null;S.last=vp(j.last)?j.last:null;S.day=0;if(['C','F'].includes(j.unit))S.unit=j.unit;if(['mph','kph'].includes(j.spd))S.spd=j.spd;if(B.includes(j.view))S.view=j.view;if(['t','c'].includes(j.fg))S.fg=j.fg;if(typeof j.cmp==='boolean')S.cmp=j.cmp;if(typeof j.hrs==='boolean')S.hrs=j.hrs;if(['b','m'].includes(j.wxl))S.wxl=j.wxl}}catch(e){bad=1}
 function mig(p){if(!p)return;p.ov=p.ov||{};p.cu=p.cu||{};for(const k of Object.keys(p.cu)){if(/^\d-\d$/.test(k))continue;const u=p.cu[k];delete p.cu[k];if(u&&typeof u.lat==='number'&&typeof u.lon==='number'){const nk=quad(p.lat,p.lon,u.lat,u.lon)+'-'+band(hav(p.lat,p.lon,u.lat,u.lon));if(!p.cu[nk])p.cu[nk]=u}}}
 try{const j2=JSON.parse(raw||'null');if(j2){if(vp(j2.here))S.here=j2.here;if(Array.isArray(j2.sites))S.sites=j2.sites.filter(u=>u&&typeof u.n==='string'&&typeof u.lat==='number'&&typeof u.lon==='number').slice(0,60);S.sitesOn=!!j2.sitesOn;if(j2.lsOn&&typeof j2.lsOn==='object')S.lsOn=j2.lsOn;if(Array.isArray(j2.priv))S.priv=j2.priv.filter(l=>l&&l.id&&Array.isArray(l.places))}}catch(e){}
 if(!S.here&&S.last&&S.last.gps){S.here=S.last;S.here.id='here';S.here.here=1;S.here.nick='Current location';if(!S.curId)S.curId='here';S.last=null}
@@ -330,14 +406,14 @@ function drawWx(){const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Se
 $('rw').addEventListener('click',e=>{if(e.target.closest('#hrs')){S.hrs=!S.hrs;persist();draw();say(S.hrs?'Corners show the forecast hours ahead.':'Corners show weather Now.')}});
 /* graphs */
 const $n=(t,c)=>Object.assign(document.createElement(t),c);
-const dr=$n('div',{id:'dr',innerHTML:'<button data-d="0">Today<small>Now–0000</small></button><button data-d="1">Tomorrow<small>24h</small></button><span>Select corner</span>'}),gx=$n('div',{id:'gx',hidden:true});
+const dr=$n('div',{id:'dr',innerHTML:'<button data-d="0">Today<small>24h</small></button><button data-d="1">Tomorrow<small>24h</small></button><span>Select corner</span>'}),gx=$n('div',{id:'gx',hidden:true});
 $('vr').after(dr);document.body.append(gx);
 let gq=0,gd=null,gk='',gT=[],gw={};
 const day=()=>{dr.querySelectorAll('button').forEach(b=>b.classList.toggle('on',+b.dataset.d===(S.day||0)))};day();
 const pick_day=e=>{const b=e.target.closest('[data-d]');if(!b)return;S.day=+b.dataset.d;persist();day();if(!gx.hidden)gDraw()};
 dr.onclick=pick_day;
 [0,1,2,3].forEach(q=>$('w'+q).onclick=()=>{gq=q;gx.hidden=false;gLoad()});
-gx.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){gq=+b.dataset.q;gLoad()}else if(b.dataset.x)gx.hidden=true;else pick_day(e)};
+gx.onclick=e=>{const b=e.target.closest('button');if(!b)return;if(b.dataset.q){gq=+b.dataset.q;gLoad()}else if(b.dataset.x){gx.hidden=true;S.day=0;persist();day()}else pick_day(e)};
 async function gLoad(){if(!cur)return;const p=dest(cur.lat,cur.lon,45+gq*90,S.view),k=p.map(n=>n.toFixed(3))+'|'+Math.floor(Date.now()/36e5);
  if(k===gk&&gd)return gDraw();gk=k;gd=null;gDraw('Loading…');let d=null;
  try{const r=await fetch('https://api.open-meteo.com/v1/forecast?latitude='+p[0]+'&longitude='+p[1]+'&hourly=temperature_2m,apparent_temperature,precipitation,precipitation_probability,wind_speed_10m,wind_gusts_10m,wind_direction_10m,relative_humidity_2m&daily=sunrise,sunset&past_days=1&forecast_days=3&timeformat=unixtime&timezone=auto&wind_speed_unit=kmh');if(!r.ok)throw 0;const j=await r.json(),H=j.hourly;
