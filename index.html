@@ -65,7 +65,7 @@ h1{font-size:20px;letter-spacing:-.4px}h1 span{color:var(--ac)}
 #wc .sb{border:1px solid #111;background:#fff;font-size:8.5px;line-height:1.1;padding:1px 5px;white-space:nowrap}
 .vr{display:flex;gap:6px}.vb{flex:1;display:flex;flex-direction:column;align-items:center;gap:2px}.vb button{width:100%}.vb small{font-size:11px;color:var(--mu)}
 #ovl{position:absolute;left:21%;right:21%;top:66%;z-index:4;background:rgba(11,11,13,.84);border:1px solid var(--bd);border-radius:10px;padding:6px 9px;font-size:11.5px;color:var(--mu);opacity:0;pointer-events:none;transition:opacity .25s}
-#ovl.show{opacity:1}#ovl.tap{pointer-events:auto}#l1.w,#l2.w{color:var(--ac)}#l1.e,#l2.e{color:#ff7b7b}#l2:empty{display:none}
+#ovl.show{opacity:1}#ovl.tap{pointer-events:auto}#l1.w,#l2.w{color:var(--ac)}#l1.e,#l2.e{color:#ff7b7b}#l2:empty{display:none}#l1:not(:empty)+#l2:not(:empty){border-top:1px solid var(--bd);margin-top:3px;padding-top:3px}
 #bn{display:none;align-items:center;gap:6px;margin-top:4px;font-style:italic}#bn.show{display:flex}
 #bn img{width:20px;height:20px;border-radius:50%;object-fit:cover;flex:none}
 footer{margin-top:auto;display:flex;flex-wrap:nowrap;align-items:center;justify-content:space-between;gap:6px;padding-top:4px}
@@ -104,7 +104,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u11.1</span>
+ <span class="ver">u13</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -167,7 +167,7 @@ function persist(){S.last=cur&&!cur.id?cur:null;S.curId=cur&&cur.id?cur.id:null;
 /* status line + banter */
 let wM='',wK='',stM='',stK='',ovS=false,hideT=null,t0=0,tick=null,bnT=null,bnI=null,bq=[],bi=0;
 const BT=[['Kettle on?','Always.'],['Measure twice…','…fetch once.'],['Any towns yet?','Asking nicely.'],['Coffee while we wait?','You read my mind.'],['Sanding the edges…','Nobody asked for that.'],['Is it far?','Depends on the signal.'],['Tea is for waiting.','Coffee is for fetching.'],['Pass me the plane.','We are fetching towns.']];
-function rs(){const l=$('l1');l.className=stK;l.textContent=stM+(loading?' ('+Math.round((Date.now()-t0)/1000)+'s)':'')+(nos?' · Not saving: storage blocked or full.':'')+(bad?' · Some saved data was unreadable and skipped.':'');const l2=$('l2');l2.className=wK;l2.textContent=wM;const o=$('ovl'),hard=k=>k==='w'||k==='e';o.classList.toggle('show',ovS);o.classList.toggle('tap',ovS&&!loading&&(hard(stK)||hard(wK)))}
+function rs(){const l=$('l1');l.className=stK;l.textContent=stM+(loading?' ('+Math.round((Date.now()-t0)/1000)+'s)':'')+(nos?' · Not saving: storage blocked or full.':'')+(bad?' · Some saved data was unreadable and skipped.':'');const l2=$('l2');l2.className=wK;const n=cur&&cur.wx?Math.max(0,Math.round((Date.now()-cur.wx.ts)/1000)):0,m=Math.floor(n/60);l2.textContent=wM==='Weather updated.'?'Weather updated '+(m?m+' min':n+' sec')+' ago':wM;const o=$('ovl'),hard=k=>k==='w'||k==='e';o.classList.toggle('show',ovS);o.classList.toggle('tap',ovS&&!loading&&(hard(stK)||hard(wK)))}
 function autoHide(){clearTimeout(hideT);if(!loading&&stK!=='w'&&stK!=='e'&&wK!=='w'&&wK!=='e')hideT=setTimeout(()=>{ovS=false;rs()},5000)}
 function wsay(m,k){wM=m;wK=k||'';ovS=true;rs();autoHide()}
 function say(m,k){stM=m;stK=k||'';ovS=true;rs();autoHide()}
@@ -240,7 +240,7 @@ async function loadTowns(force){
 function grid(){const g=[0,1,2,3].map(()=>[[],[],[],[]]);
  for(const t of cur.t||[]){const d=hav(cur.lat,cur.lon,t[1],t[2]);if(d<1.5||d>=100||(d>=10&&t[3]<2))continue;g[quad(cur.lat,cur.lon,t[1],t[2])][band(d)].push({n:t[0],lat:t[1],lon:t[2],d,rk:t[3],pop:t[4]})}
  g.forEach(a=>a.forEach(l=>l.sort((x,y)=>y.rk-x.rk||y.pop-x.pop||x.d-y.d)));return g}
-function pick(g,q,b){const o=cur.ov&&cur.ov[q+'-'+b];return o?{n:o.n,lat:o.lat,lon:o.lon,d:hav(cur.lat,cur.lon,o.lat,o.lon)}:g[q][b][0]}
+function pick(g,q,b){const o=cur.ov&&cur.ov[q+'-'+b];if(o){const d=hav(cur.lat,cur.lon,o.lat,o.lon);if(d>=1.5&&d<100&&band(d)===b&&quad(cur.lat,cur.lon,o.lat,o.lon)===q)return{n:o.n,lat:o.lat,lon:o.lon,d}}return g[q][b][0]}
 /* weather */
 let wxInf=null;
 const cnd=(c,day)=>c===0?(day?'Sunny':'Clear'):c===1?(day?'Mostly sunny':'Mostly clear'):c===2?'Part cloud':c===3?'Cloudy':(c===45||c===48)?'Fog':c<58?'Drizzle':c===61?'Light rain':c===63?'Rain':c===65?'Heavy rain':c<70?'Sleet':c<78?'Snow':c<83?'Showers':c<90?'Snow showers':'Thunder';
