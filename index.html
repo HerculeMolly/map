@@ -186,7 +186,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u19</span>
+ <span class="ver">u20</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -433,10 +433,10 @@ function gDraw(msg){gx.style.top=Math.max(0,$('rw').getBoundingClientRect().top)
  gx.innerHTML=nav;
  const W=gx.clientWidth-8,H=Math.max(90,Math.floor((gx.clientHeight-parseFloat(getComputedStyle(gx).paddingBottom)-86)/3)-27),X=t=>(t-a)/(b-a)*W,V=(i,f)=>R.map(r=>r[i]==null?null:f(r[i])),rd=Math.round,id=x=>x;
  const sun=[];if(gd.sun)gd.sun.sunrise.forEach((r,i)=>{const x=Math.max(a,r*1000),y=Math.min(b,gd.sun.sunset[i]*1000);if(y>x)sun.push([X(x),X(y)])});
- const card=(icon,unit,lo,hi,top,lines,pills,arrows)=>{const c=$n('div',{className:'gc'}),Y=v=>top+(1-(Math.min(v,hi)-lo)/(hi-lo||1))*(H-top-4),xi=i=>X(R[i][0]);
-  let s='';for(const[x,y]of sun)s+='<rect x="'+x+'" width="'+(y-x)+'" height="'+H+'" fill="rgba(245,197,24,.16)"/>';
-  for(const[v,col,w,fill]of lines){let d='',run=[];const end=()=>{if(run.length){const p='M'+run.map(i=>xi(i)+' '+Y(v[i])).join('L');d+=p+(run.length<2?'h2':'');if(fill)s+='<path d="'+p+'L'+xi(run.at(-1))+' '+H+'L'+xi(run[0])+' '+H+'Z" fill="'+col+'" fill-opacity=".14"/>';run=[]}};v.forEach((n,i)=>n==null?end():run.push(i));end();s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'}
-  let g=-1;for(let i=0;i<=R.length;i++){const e=i<R.length&&lines.every(l=>l[0][i]==null);if(e&&g<0)g=i;if(!e&&g>=0){s+='<text x="'+Math.max(26,Math.min(W-26,(xi(g)+xi(i-1))/2))+'" y="'+H/2+'" fill="#999" text-anchor="middle">No data</text>';g=-1}}
+ const card=(icon,unit,lo,hi,top,lines,pills,arrows,z)=>{const c=$n('div',{className:'gc'}),Y=v=>top+(1-(Math.min(v,hi)-lo)/(hi-lo||1))*(H-top-4),xi=i=>X(R[i][0]);
+  let s='';const cold=z!=null&&z>lo,Z=cold?(z>=hi?0:Y(z)):H;if(cold)s+='<clipPath id="wz"><rect width="'+W+'" height="'+Z+'"/></clipPath>';for(const[x,y]of sun)s+='<rect x="'+x+'" width="'+(y-x)+'" height="'+H+'" fill="rgba(245,197,24,.16)"/>';
+  for(const[v,col,w,fill]of lines){let d='',run=[];const end=()=>{if(run.length){const p='M'+run.map(i=>xi(i)+' '+Y(v[i])).join('L');d+=p+(run.length<2?'h2':'');if(fill)s+='<path '+(cold?'clip-path="url(#wz)" ':'')+'d="'+p+'L'+xi(run.at(-1))+' '+H+'L'+xi(run[0])+' '+H+'Z" fill="'+col+'" fill-opacity=".14"/>';run=[]}};v.forEach((n,i)=>n==null?end():run.push(i));end();s+='<path d="'+d+'" fill="none" stroke="'+col+'" stroke-width="'+w+'"/>'}
+  if(cold)s+='<rect y="'+Z+'" width="'+W+'" height="'+(H-Z)+'" fill="rgba(52,152,219,.18)"/>';let g=-1;for(let i=0;i<=R.length;i++){const e=i<R.length&&lines.every(l=>l[0][i]==null);if(e&&g<0)g=i;if(!e&&g>=0){s+='<text x="'+Math.max(26,Math.min(W-26,(xi(g)+xi(i-1))/2))+'" y="'+H/2+'" fill="#999" text-anchor="middle">No data</text>';g=-1}}
   if(now>a&&now<b)s+='<rect width="'+X(now)+'" height="'+H+'" fill="#000" opacity=".45"/><path d="M'+X(now)+' 0V'+H+'" stroke="#ff0" stroke-width="1.5"/>';
   const tl=[0,4,8,12,16,20,24].map(h=>'<span style="left:'+h/24*100+'%;transform:translateX(-'+(h/24*100)+'%)">'+String(h%24).padStart(2,'0')+'00</span>').join('');
   c.innerHTML='<div class="tl">'+tl+'</div><svg width="'+W+'" height="'+H+'">'+s+'</svg><div class="iu">'+icon+unit+'</div>'+(arrows?R.map((r,i)=>i&&i%4===0&&i<R.length-1&&r[7]!=null?'<span class="ar" style="left:'+xi(i)+'px;transform:translateX(-50%) rotate('+(r[7]+180)+'deg)">↑</span>':'').join(''):'');
@@ -451,7 +451,7 @@ function gDraw(msg){gx.style.top=Math.max(0,$('rw').getBoundingClientRect().top)
  const ends=(v,col,sec,txt=rd)=>{const k=v.filter(n=>n!=null);if(!k.length)return[];const h=Math.max(...k),l=Math.min(...k),o=[[v.indexOf(h),h,String(txt(h)),col,sec]];if(l!==h)o.push([v.indexOf(l),l,String(txt(l)),col,sec]);return o};
  const T=V(1,cT),Fl=V(2,cT),mm=V(3,id),ch=V(4,id),hu=V(8,id),ws=V(5,cS),gu=V(6,cS),all=[...T,...Fl].filter(n=>n!=null);
  let k=-1,df=0;T.forEach((t,i)=>{if(t!=null&&Fl[i]!=null&&Math.abs(Fl[i]-t)>Math.abs(df)){df=Fl[i]-t;k=i}});
- card(ICO.temp,'°'+S.unit,all.length?Math.min(...all)-5:0,all.length?Math.max(...all)+5:1,4,[[T,'#e05545',2,1],[Fl,'#dd8a3a',1.5]],[...ends(T,'#e05545'),...(k<0?[]:[[k,Fl[k],(df>0?'▲ ':'▼ ')+rd(Math.abs(df)),'#dd8a3a']])]);
+ card(ICO.temp,'°'+S.unit,all.length?Math.min(...all)-5:0,all.length?Math.max(...all)+5:1,4,[[T,'#e05545',2,1],[Fl,'#dd8a3a',1.5]],[...ends(T,'#e05545'),...(k<0?[]:[[k,Fl[k],(df>0?'▲ ':'▼ ')+rd(Math.abs(df)),'#dd8a3a']])],0,S.unit==='F'?32:0);
  let peak=0,pi=0,tot=0;mm.forEach((v,i)=>{if(i&&v!=null){tot+=v;if(v>peak){peak=v;pi=i}}});
  const rc=card(ICO.rain,'%',0,100,18,[[ch,'#5096d8',2,1],[hu,'#55bb99',2]],[...(peak?[[pi,null,'peak '+peak.toFixed(1)+'mm/h','#5096d8',1]]:[]),...ends(ch,'#5096d8'),...ends(hu,'#55bb99')]);
  if(tot){const p=rc.make(tot.toFixed(1)+'mm/24','#5096d8',1),w=p.offsetWidth,h=p.offsetHeight;let l=W-w-4;const q=()=>({l,t:21,r:l+w,b:21+h});while(l>2&&rc.hit(q()))l-=10;rc.put(p,q())}
