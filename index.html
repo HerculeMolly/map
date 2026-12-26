@@ -172,6 +172,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 #sum{font-size:12px;font-weight:700;margin:2px 0;line-height:1.25}#sum small{color:#999;font-weight:400}.al{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}.al input{width:80px;margin:2px 0}
 .cv p{gap:0}.cv p b,.cv .wr{font-size:21px;font-weight:900}.cv p .rn{color:#1462c4}.cv p .rn.z{font-weight:400}.cv u{text-decoration:none;color:#000;font-weight:400;font-size:12px;align-self:flex-start}.cv u.pc{font-size:14px;align-self:baseline}.cv .um{align-self:center;margin:0 1px 0 3px}.cv .wr{gap:3px}.cv .wr .gu{font-size:18px}
 .cv .wr{flex-direction:column;align-items:flex-start;gap:0}.cv .g1{display:flex;align-items:center;gap:3px}#w0 .cv .wr,#w1 .cv .wr{align-items:flex-end}#w0 .g1,#w1 .g1{flex-direction:row-reverse}.cv .wr>span:last-child{font-size:21px;font-weight:900}
+.cv .ft,.cv .fr,.cv .fw{border-radius:6px}.cv .ft{background:rgba(196,22,28,.17);box-shadow:0 0 5px 3px rgba(196,22,28,.17)}.cv .fr{background:rgba(20,98,196,.2);box-shadow:0 0 5px 3px rgba(20,98,196,.2)}.cv .fw{background:rgba(0,0,0,.16);box-shadow:0 0 5px 3px rgba(0,0,0,.16)}.sb.al1{background:#ffb300!important;color:#111!important;font-weight:800;white-space:nowrap}
 </style></head><body>
 <header>
  <div><h1>My<span>Radar</span></h1><div class="ts"><span id="ts">—</span><button id="rf" title="Refresh">⟳</button></div></div>
@@ -190,7 +191,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u25</span>
+ <span class="ver">u26</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -217,7 +218,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="ex" id="xG"><h3>Guide</h3><div class="gdb">
 <div class="guide-card"><h4>📡 Radar</h4><p>North is up. You are the centre. Each quarter shows one town per distance band.</p><div class="guide-row"><span class="guide-chip">📍 <span class="k">places</span></span><span class="guide-chip">⚙️ <span class="k">settings</span></span><span class="guide-chip">⭐ <span class="k">sites</span></span><span class="guide-chip">⟳ <span class="k">refresh</span></span></div><p class="guide-muted">10 / 25 / 50 / 100 = radar distance in miles. With km/h set: 16 / 40 / 80 / 160 km.</p></div>
 <div class="guide-card"><h4>Towns &amp; custom +</h4><p>Blue dot = town. Blue + = your custom place. Dim dots are closer bands.</p><p>Tap a dot to swap its town. Tap an empty area or a + to add or edit a custom place. Hold an arrow to keep moving it.</p><p>Long-press a dot or + to switch which is bright.</p></div>
-<div class="guide-card"><h4>Weather</h4><p>Centre = your place now. Corners = the radar edge on that diagonal, now.</p><div class="guide-glist">
+<div class="guide-card"><h4>Weather</h4><p>Centre = your place now. Corners = the radar edge on that diagonal, now.</p><p>A soft tint behind a corner figure means worse than where you are. No tint means about the same or better.</p><div class="guide-glist">
 <div class="guide-grow"><span class="gn">Temp</span><span class="guide-gpill red">actual</span><span class="guide-gpill orange">▲▼ feels</span></div>
 <div class="guide-grow"><span class="gn">Rain</span><span class="guide-gpill blue">chance %</span><span class="guide-gpill blue">mm/hr</span><span class="guide-muted">heaviest hour of next 3</span></div>
 <div class="guide-grow"><span class="gn">Wind</span><span class="guide-gpill grey">speed</span><span class="guide-gpill grey">gust (hollow)</span><span class="guide-muted">centre arrow = way it blows · letters = where from</span></div></div></div>
@@ -350,7 +351,7 @@ async function omFetch(pts){
   const tg=now+(hm?wxOff(i):0)*3600;let k=0;for(let m=1;m<H.time.length;m++)if(Math.abs(H.time[m]-tg)<Math.abs(H.time[k]-tg))k=m;
   if(typeof H.apparent_temperature[k]!=='number')throw new Error('incomplete reply');
   const P=H.precipitation||[],pr=d=>+P[k+d]||0,pk=Math.max(pr(0),pr(1),pr(2)),later=Math.max(pr(1),pr(2),pr(3));
-  return[+H.apparent_temperature[k].toFixed(1),n(H.precipitation_probability[k]),n(H.wind_speed_10m[k]),n(H.wind_gusts_10m[k]),n(H.wind_direction_10m[k]),'',n(H.temperature_2m&&H.temperature_2m[k]),+pk.toFixed(1),wsum(H.weather_code[k]|0,H.is_day[k]!==0,pr(0),later),worst(...['temperature_2m','wind_gusts_10m','precipitation','visibility','weather_code'].map(x=>(H[x]||[]).slice(k,k+6)))]});
+  return[+H.apparent_temperature[k].toFixed(1),n(H.precipitation_probability[k]),n(H.wind_speed_10m[k]),n(H.wind_gusts_10m[k]),n(H.wind_direction_10m[k]),'',n(H.temperature_2m&&H.temperature_2m[k]),+pk.toFixed(1),wsum(H.weather_code[k]|0,H.is_day[k]!==0,pr(0),later),worst(...['temperature_2m','wind_gusts_10m','precipitation','visibility','weather_code'].map(x=>(H[x]||[]).slice(k,k+6))),[0,1,2,3,4,5].map(n=>H.time[k+n]==null?null:[H.time[k+n]*1000,H.temperature_2m[k+n],H.wind_gusts_10m?.[k+n],H.precipitation?.[k+n],H.visibility?.[k+n],H.weather_code?.[k+n]]).filter(Boolean)]});
  return[mk(true),mk(false)]}
 async function metFetch(pts){
  const outH=new Array(pts.length).fill(null),outN=new Array(pts.length).fill(null),errs=[];let nx=0;const now=Date.now();
@@ -364,14 +365,14 @@ async function metFetch(pts){
     const d=ts[k].data,I=d.instant.details,T=I.air_temperature,ws=I.wind_speed,rh=I.relative_humidity;
     if(typeof T!=='number'||typeof ws!=='number')throw new Error('incomplete reply');
     const e=(typeof rh==='number'?rh:50)/100*6.105*Math.exp(17.27*T/(237.7+T)),sm=(d.next_1_hours||d.next_6_hours||d.next_12_hours||{}).summary,sc=(sm&&sm.symbol_code)||'cloudy',pk=Math.max(pa(k),pa(k+1),pa(k+2)),later=Math.max(pa(k+1),pa(k+2),pa(k+3));
-    (hm?outH:outN)[i]=[+(T+.33*e-.7*ws-4).toFixed(1),null,+(ws*3.6).toFixed(1),null,typeof I.wind_from_direction==='number'?I.wind_from_direction:null,'',+T.toFixed(1),+pk.toFixed(1),wsum(mc(sc),!/night/.test(sc),pa(k),later),worst(ts.slice(k,k+6).map(x=>x.data.instant.details.air_temperature),[],[0,1,2,3,4,5].map(n=>pa(k+n)),[],ts.slice(k,k+6).map(x=>/thunder/.test(x.data.next_1_hours?.summary?.symbol_code)?95:0))]}}
+    (hm?outH:outN)[i]=[+(T+.33*e-.7*ws-4).toFixed(1),null,+(ws*3.6).toFixed(1),null,typeof I.wind_from_direction==='number'?I.wind_from_direction:null,'',+T.toFixed(1),+pk.toFixed(1),wsum(mc(sc),!/night/.test(sc),pa(k),later),worst(ts.slice(k,k+6).map(x=>x.data.instant.details.air_temperature),[],[0,1,2,3,4,5].map(n=>pa(k+n)),[],ts.slice(k,k+6).map(x=>/thunder/.test(x.data.next_1_hours?.summary?.symbol_code)?95:0)),ts.slice(k,k+6).map((x,n)=>[Date.parse(x.time),x.data.instant.details.air_temperature,null,pa(k+n),null,/thunder/.test(x.data.next_1_hours?.summary?.symbol_code)?95:0])]}}
   catch(e){errs.push(e.name==='AbortError'?'timed out':/fetch|network|load failed/i.test(e.message)?'no connection':e.message)}finally{clearTimeout(to)}}
  await Promise.all([0,1,2,3].map(async()=>{while(nx<pts.length){await one(nx++)}}));
  if(!outH[0])throw new Error([...new Set(errs)].join(' / ')||'no data');
  return[outH,outN]}
 async function loadWx(force){
  const c=cur;if(!c)return;const key=c.lat+','+c.lon;
- if(!force&&c.wx&&Date.now()-c.wx.ts<900000&&hav(c.wx.lat,c.wx.lon,c.lat,c.lon)<2&&c.wx.v[0].length>=10&&c.wx.n)return;
+ if(!force&&c.wx&&Date.now()-c.wx.ts<900000&&hav(c.wx.lat,c.wx.lon,c.lat,c.lon)<2&&c.wx.v[0].length>=11&&c.wx.n)return;
  if(wxInf===key)return;
  if(!navigator.onLine){wsay(c.wx?'Offline. Showing weather from '+ago(c.wx.ts)+'.':'Offline, so no weather yet.',c.wx?'w':'e');drawWx();return}
  wxInf=key;wsay('Fetching weather for 17 points…');const pts=wxPoints(c),errs=[];let res=null;
@@ -397,8 +398,8 @@ const AD={g:35,r:2,v:1,c:1,vg:3},AL=k=>S.al&&k in S.al?S.al[k]:AD[k],mph=k=>k*.6
 const worst=(T,G,R,V,C)=>{const f=(a,fn)=>{a=a.filter(x=>x!=null);return a.length?fn(...a):null};return[f(T,Math.min),f(G,Math.max),f(R,Math.max),f(V,Math.min),C.some(c=>c>=95)?1:0]};
 const tests=[['Thunder',w=>w[4],()=>''],['Ice',w=>AL('c')!=null&&w[0]!=null&&w[0]<=AL('c'),w=>Math.round(cT(w[0]))+'°'],['Gust',w=>AL('g')!=null&&w[1]!=null&&mph(w[1])>=AL('g'),w=>Math.round(cS(w[1]))+' '+uS()],['Rain',w=>AL('r')!=null&&w[2]!=null&&w[2]>=AL('r'),w=>+w[2].toFixed(1)+'mm/h'],['Fog',w=>AL('v')!=null&&w[3]!=null&&w[3]/1000<AL('v'),w=>(w[3]/1000).toFixed(1)+'km']];
 const alerts=ws=>{const c=i=>ws.map(w=>w[i]),m=worst(c(0),c(1),c(2),c(3),ws.map(w=>w[4]?95:0));return tests.filter(t=>t[1](m)).map(t=>t[0]+' '+t[2](m))};
-function cornerHTML(v,ws){if(!v)return'<div class="cv"><span>No weather yet</span></div>';const a=alerts(ws);
- return'<div class="cv">'+(a.length?'<em>⚠ '+a[0]+(a.length>1?' +'+(a.length-1):'')+'</em>':'')+'<p><b>'+(v[6]==null?'–':Math.round(cT(v[6])))+'</b><u>°</u><svg class="um" viewBox="0 0 16 16"><path d="M8 1C3.8 1 1 4.3 1 8h14c0-3.7-2.8-7-7-7z" fill="#1976e8"/><path d="M8 8v5.2a1.7 1.7 0 0 1-3.4 0" fill="none" stroke="#1976e8" stroke-width="1.8"/></svg><b class="rn'+(v[1]!=null&&Math.round(v[1])===0?' z':'')+'">'+(v[1]==null?'–':Math.round(v[1]))+'</b><u class="pc">%</u></p><div class="wr"><span class="g1"><span class="gu">'+(v[3]==null?'–':Math.round(cS(v[3])))+'</span>'+(v[4]==null?'':'<i style="transform:rotate('+((v[4]+180)%360)+'deg)">↑</i>')+'</span><span>'+(v[2]==null?'–':Math.round(cS(v[2])))+'</span></div></div>'}
+function cornerHTML(v,ws,o){const d=(x,f)=>o&&v[x]!=null&&o[x]!=null?f(v[x]-o[x]):false,fr=d(1,n=>n>=20),fs=d(2,n=>mph(n)>=8),fg=d(3,n=>mph(n)>=10),ft=d(6,n=>n<=-3&&v[6]<=5);if(!v)return'<div class="cv"><span>No weather yet</span></div>';const a=alerts(ws);
+ return'<div class="cv">'+(a.length?'<em>⚠ '+a[0]+(a.length>1?' +'+(a.length-1):'')+'</em>':'')+'<p><b class="'+(ft?'ft':'')+'">'+(v[6]==null?'–':Math.round(cT(v[6])))+'</b><u>°</u><svg class="um" viewBox="0 0 16 16"><path d="M8 1C3.8 1 1 4.3 1 8h14c0-3.7-2.8-7-7-7z" fill="#1976e8"/><path d="M8 8v5.2a1.7 1.7 0 0 1-3.4 0" fill="none" stroke="#1976e8" stroke-width="1.8"/></svg><b class="rn'+(fr?' fr':'')+(v[1]!=null&&Math.round(v[1])===0?' z':'')+'">'+(v[1]==null?'–':Math.round(v[1]))+'</b><u class="pc">%</u></p><div class="wr"><span class="g1"><span class="gu'+(fg?' fw':'')+'">'+(v[3]==null?'–':Math.round(cS(v[3])))+'</span>'+(v[4]==null?'':'<i style="transform:rotate('+((v[4]+180)%360)+'deg)">↑</i>')+'</span><span class="'+(fs?'fw':'')+'">'+(v[2]==null?'–':Math.round(cS(v[2])))+'</span></div></div>'}
 function summary(a,b){const from=Math.max(a,Math.floor(Date.now()/36e5)*36e5),R=gd.all.flat().filter(r=>r[0]>=from&&r[0]<=b),F=new Intl.DateTimeFormat('en-GB',{timeZone:gd.tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),hm=t=>F.format(t).replace(':','');
  const w=r=>worst([r[1]],[r[6]],[r[3]],[r[9]],[r[10]]),out=[];for(const t of tests){const h=R.filter(r=>t[1](w(r)));if(!h.length)continue;const ts=h.map(r=>r[0]),lo=Math.min(...ts),hi=Math.max(...ts),m=worst(h.map(r=>r[1]),h.map(r=>r[6]),h.map(r=>r[3]),h.map(r=>r[9]),h.map(r=>r[10]));out.push(t[0]+' '+t[2](m)+' '+hm(lo)+(hi>lo?'–'+hm(hi):''))}
  const no=[[6,'gusts'],[9,'visibility']].filter(([i])=>R.every(r=>r[i]==null)).map(x=>x[1]);
@@ -410,11 +411,17 @@ function centreHTML(v){const m=v?metr(v):NIL;
  return'<div class="c1"><div class="rc"><div class="ln">'+NB('nr',m.t)+'<i class="u bl">°'+S.unit+'</i></div><div class="ln">'+NB('no',m.f)+'</div></div>'+
  '<div class="ov"><div class="ln">'+NB('nb',m.rp)+'<i class="u">%</i></div><div class="ln">'+NB('nb',m.mm)+'<i class="u">mm/hr</i></div></div></div>'+
  '<div class="wb">'+NB('nk',m.wd)+NB('nk gu',m.gu)+'<i class="u">'+uS()+'</i>'+(v&&v[4]!=null?'<span class="wdir"><span style="display:inline-block;transform:rotate('+((v[4]+180)%360)+'deg)">↑</span>'+['N','NE','E','SE','S','SW','W','NW'][Math.round(v[4]/45)%8]+'</span>':'')+'</div>'+
- '<div class="sb">'+esc(v?v[8]||'':'No weather yet')+'</div>'}
+ (v?worstLine():'<div class="sb">No weather yet</div>')}
+function worstLine(){const w=cur.wx,i=B.indexOf(S.view),now=Date.now(),names=['NE','SE','SW','NW'],hit=[];let any=0;
+ names.forEach((nm,q)=>{const rows=[0,...B.slice(0,i+1).map((_,n)=>1+n*4+q)].flatMap(x=>w.n[x]&&w.n[x][10]||[]).filter(r=>r[0]>now-36e5);any+=rows.length;
+  for(let p=0;p<tests.length;p++){const h=rows.filter(r=>tests[p][1](worst([r[1]],[r[2]],[r[3]],[r[4]],[r[5]])));if(!h.length)continue;const t=Math.min(...h.map(r=>r[0]));hit.push({p,t,nm,m:worst(h.map(r=>r[1]),h.map(r=>r[2]),h.map(r=>r[3]),h.map(r=>r[4]),h.map(r=>r[5]))});break}});
+ if(!hit.length)return'<div class="sb">'+(any?'No alerts for 6 hours':'No current forecast')+'</div>';
+ hit.sort((a,b)=>a.p-b.p||a.t-b.t);const a=hit[0],dirs=hit.filter(h=>h.p===a.p).map(h=>h.nm),val=tests[a.p][2](a.m).replace(' '+uS(),'');
+ return'<div class="sb al1">'+(dirs.length>2?'All round':dirs.join(' '))+' '+tests[a.p][0].toLowerCase()+' '+val+(a.t<=now?' now':' from '+String(new Date(a.t).getHours()).padStart(2,'0')+'00')+'</div>'}
 function drawWx(){const mon=['Jan','Feb','Mar','Apr','May','Jun','Jul','Aug','Sep','Oct','Nov','Dec'];
  if(cur&&cur.wx&&cur.wx.ts){const d=new Date(cur.wx.ts);$('ts').textContent=d.getDate()+' '+mon[d.getMonth()]+' '+String(d.getFullYear()).slice(2)+' '+String(d.getHours()).padStart(2,'0')+':'+String(d.getMinutes()).padStart(2,'0')}else $('ts').textContent='—';
  const w=cur&&cur.wx,ok=w&&w.v&&w.n&&w.v[0]&&w.v[0].length>=9,old=ok&&Date.now()-w.ts>900000,i=B.indexOf(S.view);$('rw').classList.add('mir');
- for(let q=0;q<4;q++){const e=$('w'+q);e.innerHTML=cornerHTML(ok?w.n[1+i*4+q]:null,ok?[0,...B.slice(0,i+1).map((_,n)=>1+n*4+q)].map(x=>w.n[x][9]).filter(Boolean):[]);e.classList.toggle('stale',!!old)}
+ for(let q=0;q<4;q++){const e=$('w'+q);e.innerHTML=cornerHTML(ok?w.n[1+i*4+q]:null,ok?[0,...B.slice(0,i+1).map((_,n)=>1+n*4+q)].map(x=>w.n[x][9]).filter(Boolean):[],ok?w.n[0]:null);e.classList.toggle('stale',!!old)}
  $('wci').innerHTML=centreHTML(ok?w.v[0]:null);$('wc').classList.toggle('stale',!!old);
  const h=$('hrs');h.style.display='none';h.textContent=S.hrs?'+'+i+'h':'Now';h.style.background=BL}
 $('rw').addEventListener('click',e=>{if(e.target.closest('#hrs')){S.hrs=!S.hrs;persist();draw();say(S.hrs?'Corners show the forecast hours ahead.':'Corners show weather Now.')}});
