@@ -170,6 +170,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 #dr{border:2px solid var(--ac);border-radius:10px;padding:5px}#vr em{background:rgba(225,225,232,.85);color:#222;border-radius:4px;padding:0 3px}
 .cv{color:#111;display:flex;flex-direction:column;align-items:flex-start;line-height:1.1;white-space:nowrap;padding:1px 2px}.cv p{display:flex;align-items:baseline;gap:1px;margin:0}.cv p span{font-size:12px}.cv b{font-size:22px;color:#c4161c}.cv span{font-size:14px;font-weight:800}.cv em{font-style:normal;font-size:11px;font-weight:800;background:#ffb300;border-radius:4px;padding:1px 3px}.cv{line-height:1!important;padding:0!important}.cv .wr{display:flex;align-items:center;gap:4px;font-size:15px;font-weight:900;color:#000}.cv .wr .gu{font-size:16px}.cv .wr i{font-style:normal;font-size:11px;line-height:1}.um{width:12px;height:12px;vertical-align:-1px;margin-right:1px}#w0 .cv,#w1 .cv{align-items:flex-end}#w1 .cv,#w2 .cv{flex-direction:column-reverse}
 #sum{font-size:12px;font-weight:700;margin:2px 0;line-height:1.25}#sum small{color:#999;font-weight:400}.al{display:flex;align-items:center;justify-content:space-between;font-size:13px;gap:8px}.al input{width:80px;margin:2px 0}
+.cv p{gap:0}.cv p b,.cv .wr{font-size:21px;font-weight:900}.cv p .rn{color:#1462c4}.cv p .rn.z{font-weight:400}.cv u{text-decoration:none;color:#000;font-weight:400;font-size:12px;align-self:flex-start}.cv u.pc{font-size:14px;align-self:baseline}.cv .um{align-self:center;margin:0 1px 0 3px}.cv .wr{gap:3px}.cv .wr .gu{font-size:18px}
 </style></head><body>
 <header>
  <div><h1>My<span>Radar</span></h1><div class="ts"><span id="ts">—</span><button id="rf" title="Refresh">⟳</button></div></div>
@@ -188,7 +189,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u23</span>
+ <span class="ver">u24</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -396,7 +397,7 @@ const worst=(T,G,R,V,C)=>{const f=(a,fn)=>{a=a.filter(x=>x!=null);return a.lengt
 const tests=[['Thunder',w=>w[4],()=>''],['Ice',w=>AL('c')!=null&&w[0]!=null&&w[0]<=AL('c'),w=>Math.round(cT(w[0]))+'°'],['Gust',w=>AL('g')!=null&&w[1]!=null&&mph(w[1])>=AL('g'),w=>Math.round(cS(w[1]))+' '+uS()],['Rain',w=>AL('r')!=null&&w[2]!=null&&w[2]>=AL('r'),w=>+w[2].toFixed(1)+'mm/h'],['Fog',w=>AL('v')!=null&&w[3]!=null&&w[3]/1000<AL('v'),w=>(w[3]/1000).toFixed(1)+'km']];
 const alerts=ws=>{const c=i=>ws.map(w=>w[i]),m=worst(c(0),c(1),c(2),c(3),ws.map(w=>w[4]?95:0));return tests.filter(t=>t[1](m)).map(t=>t[0]+' '+t[2](m))};
 function cornerHTML(v,ws){if(!v)return'<div class="cv"><span>No weather yet</span></div>';const a=alerts(ws);
- return'<div class="cv">'+(a.length?'<em>⚠ '+a[0]+(a.length>1?' +'+(a.length-1):'')+'</em>':'')+'<p><b>'+(v[6]==null?'–':Math.round(cT(v[6])))+'°</b><span><svg class="um" viewBox="0 0 16 16"><path d="M8 1C3.8 1 1 4.3 1 8h14c0-3.7-2.8-7-7-7z" fill="#1976e8"/><path d="M8 8v5.2a1.7 1.7 0 0 1-3.4 0" fill="none" stroke="#1976e8" stroke-width="1.8"/></svg>'+(v[1]==null?'–':Math.round(v[1]))+'%</span></p><span class="wr">'+(v[2]==null?'–':Math.round(cS(v[2])))+'<span class="gu">'+(v[3]==null?'–':Math.round(cS(v[3])))+'</span>'+(v[4]==null?'':'<i style="transform:rotate('+((v[4]+180)%360)+'deg)">↑</i>')+'</span></div>'}
+ return'<div class="cv">'+(a.length?'<em>⚠ '+a[0]+(a.length>1?' +'+(a.length-1):'')+'</em>':'')+'<p><b>'+(v[6]==null?'–':Math.round(cT(v[6])))+'</b><u>°</u><svg class="um" viewBox="0 0 16 16"><path d="M8 1C3.8 1 1 4.3 1 8h14c0-3.7-2.8-7-7-7z" fill="#1976e8"/><path d="M8 8v5.2a1.7 1.7 0 0 1-3.4 0" fill="none" stroke="#1976e8" stroke-width="1.8"/></svg><b class="rn'+(v[1]!=null&&Math.round(v[1])===0?' z':'')+'">'+(v[1]==null?'–':Math.round(v[1]))+'</b><u class="pc">%</u></p><span class="wr">'+(v[2]==null?'–':Math.round(cS(v[2])))+'<span class="gu">'+(v[3]==null?'–':Math.round(cS(v[3])))+'</span>'+(v[4]==null?'':'<i style="transform:rotate('+((v[4]+180)%360)+'deg)">↑</i>')+'</span></div>'}
 function summary(a,b){const from=Math.max(a,Math.floor(Date.now()/36e5)*36e5),R=gd.all.flat().filter(r=>r[0]>=from&&r[0]<=b),F=new Intl.DateTimeFormat('en-GB',{timeZone:gd.tz,hour:'2-digit',minute:'2-digit',hourCycle:'h23'}),hm=t=>F.format(t).replace(':','');
  const w=r=>worst([r[1]],[r[6]],[r[3]],[r[9]],[r[10]]),out=[];for(const t of tests){const h=R.filter(r=>t[1](w(r)));if(!h.length)continue;const ts=h.map(r=>r[0]),lo=Math.min(...ts),hi=Math.max(...ts),m=worst(h.map(r=>r[1]),h.map(r=>r[6]),h.map(r=>r[3]),h.map(r=>r[9]),h.map(r=>r[10]));out.push(t[0]+' '+t[2](m)+' '+hm(lo)+(hi>lo?'–'+hm(hi):''))}
  const no=[[6,'gusts'],[9,'visibility']].filter(([i])=>R.every(r=>r[i]==null)).map(x=>x[1]);
@@ -475,7 +476,7 @@ function gDraw(msg){gx.style.top=Math.max(0,$('rw').getBoundingClientRect().top)
  gx.insertAdjacentHTML('beforeend',foot(D+' · '+gd.src+(gd.sun?'':' · no sunrise data')))}
 setInterval(()=>{if(!gx.hidden&&!document.hidden){if(gk.split('|')[1]!=Math.floor(Date.now()/36e5))gLoad();else gDraw()}},60000);
 /* radar */
-const C=180,R=170,RG='#3a3d45',P=(a,r)=>[C+r*Math.sin(a*D),C-r*Math.cos(a*D)];
+const C=180,R=160,RG='#3a3d45',P=(a,r)=>[C+r*Math.sin(a*D),C-r*Math.cos(a*D)];
 function arc(a1,a2,r){const p=P(a1,r),q=P(a2,r);return'M'+p[0].toFixed(1)+' '+p[1].toFixed(1)+'A'+r+' '+r+' 0 0 1 '+q[0].toFixed(1)+' '+q[1].toFixed(1)}
 const star=(x,y,r)=>{let d='';for(let i=0;i<10;i++){const a=(i*36-90)*D,q=i%2?r*.45:r;d+=(i?'L':'M')+(x+q*Math.cos(a)).toFixed(1)+' '+(y+q*Math.sin(a)).toFixed(1)}return d+'Z'};
 const cvx=document.createElement('canvas').getContext('2d'),FF='-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif';
