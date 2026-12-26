@@ -192,7 +192,7 @@ select{width:100%;font-size:16px;padding:8px;background:var(--bg);color:var(--fg
 <div class="vr" id="vr"></div>
 <footer>
  <a class="cof" href="https://buymeacoffee.com/herculemolly" target="_blank">☕ Buy me a coffee</a>
- <span class="ver">u28</span>
+ <span class="ver">u29</span>
  <div class="br"><span><a href="https://herculemolly.co.uk" target="_blank">Hercule Molly</a><br>Quality woodcraft</span><a class="lg" href="https://herculemolly.co.uk" target="_blank"><img src="logo_wood.png" alt="" onerror="this.style.visibility='hidden'"></a></div>
 </footer>
 <div id="ov"></div>
@@ -302,7 +302,7 @@ async function loadTowns(force){
  if(c.t&&c.full===undefined){c.full=c.t.some(t=>hav(c.lat,c.lon,t[1],t[2])>=25);persist()}
  const moved=c.tc?hav(c.tc.lat,c.tc.lon,c.lat,c.lon):0;
  if(!force&&c.t&&(c.t.length||c.full)&&moved<10){
-  nameIt(c);
+  job++;busy(false);nameIt(c);
   if(c.full){draw();say('Using towns saved on this device ('+c.t.length+', updated '+ago(c.ts)+').');return}
   if(!c.bt||Date.now()-c.bt>604800000){const m0=++job;draw();say('Completing the saved towns from the built-in list…');let bl=null;try{bl=await useBundle(c)}catch(e){}
    if(m0!==job)return;
